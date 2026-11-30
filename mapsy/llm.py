@@ -185,6 +185,125 @@ def detect_sections(
         return None, call_meta
 
 
+SECTION_MINDMAP_PROMPT = f"""You are MAPSY, a concept-map generator.
+Given ONE section or chapter of a document as JSON elements (each with id, page, type, text),
+generate a rich, multi-node mind map for THIS section ONLY.
+
+Output ONLY valid JSON matching this exact schema:
+{{
+  "nodes": [
+    {{"id": "n1", "label": "Section Main Concept", "parent": null, "depth": 0, "cited_paragraph_ids": ["p1"]}},
+    {{"id": "n2", "label": "Key Sub-concept", "parent": "n1", "depth": 1, "cited_paragraph_ids": ["p2"]}},
+    {{"id": "n3", "label": "Detail or Mechanism", "parent": "n2", "depth": 2, "cited_paragraph_ids": ["p3"]}}
+  ],
+  "edges": [
+    {{
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "One concise sentence explaining how n1 relates to n2 based on the text.",
+      "cited_paragraph_ids": ["p1", "p2"]
+    }}
+  ]
+}}
+
+Rules:
+- Generate 6 to 12 nodes with depth 0 (1 root), depth 1 (3-5 main branches), and depth 2 (supporting details). Never return just 1 node.
+- Valid tree: exactly one root (parent: null, depth: 0); every other node's parent must be an existing node id in "nodes".
+- Generate an edge for every parent->child link PLUS 1-3 cross-concept edges where helpful.
+- Every edge's "source" and "target" MUST be exact node IDs defined in "nodes" (e.g. "n1", "n2").
+- Use only relations from: {", ".join(RELATION_VOCAB)}.
+- Every edge must include a clear explanation mentioning both connected concepts and cite paragraph IDs from the input.
+- Keep node labels concise (2-6 words). No markdown fences, no commentary, JSON only."""
+
+
+def generate_section_mindmap(
+    section: dict[str, Any],
+    elements: list[dict[str, Any]],
+    model: str = DEFAULT_MODEL,
+    max_chars: int = 12000,
+    timeout_s: float = 180.0,
+) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+    """Generate a rich multi-node mind map for a single section/chapter."""
+    pr = section.get("page_range")
+    if isinstance(pr, list) and len(pr) >= 2:
+        sec_elems = [e for e in elements if pr[0] <= e.get("page", 1) <= pr[1]]
+    elif isinstance(pr, list) and len(pr) == 1:
+        sec_elems = [e for e in elements if e.get("page", 1) == pr[0]]
+    else:
+        sec_elems = []
+    if not sec_elems:
+        sec_elems = elements
+
+    payload_text = _compact_input_json(sec_elems, max_chars=max_chars)
+    title = str(section.get("title") or "Section")
+    body = {
+        "model": model,
+        "format": "json",
+        "stream": False,
+        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT},
+        "messages": [
+            {"role": "system", "content": SECTION_MINDMAP_PROMPT},
+            {"role": "user", "content": f"Section title: {title}\nSection JSON:\n{payload_text}"},
+        ],
+    }
+
+    t0 = time.perf_counter()
+    call_meta: dict[str, Any] = {
+        "model": model,
+        "chapter": title,
+        "stage": "generation",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "latency_ms": 0.0,
+        "finish_reason": "unknown",
+        "attempt_number": 1,
+        "output_valid": False,
+        "error": None,
+        "context_limit": DEFAULT_CTX_LIMIT,
+    }
+    try:
+        with httpx.Client(timeout=timeout_s) as client:
+            resp = client.post(f"{OLLAMA_URL}/api/chat", json=body)
+            resp.raise_for_status()
+            data = resp.json()
+        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
+        call_meta["input_tokens"] = int(data.get("prompt_eval_count") or 0)
+        call_meta["output_tokens"] = int(data.get("eval_count") or 0)
+        call_meta["finish_reason"] = str(data.get("done_reason") or ("stop" if data.get("done") else "length"))
+
+        content = (data.get("message") or {}).get("content") or ""
+        if not content.strip():
+            call_meta["error"] = "empty_response"
+            return None, call_meta
+
+        parsed = json.loads(content)
+        nodes = parsed.get("nodes") if isinstance(parsed, dict) else None
+        valid = isinstance(nodes, list) and len(nodes) >= 2
+        call_meta["output_valid"] = valid
+        if not valid:
+            call_meta["error"] = "invalid_schema_or_too_few_nodes"
+            return None, call_meta
+
+        return {
+            "section_id": section.get("section_id") or title.lower().replace(" ", "_")[:16],
+            "title": title,
+            "page_range": pr if isinstance(pr, list) else [1, 1],
+            "nodes": nodes,
+            "edges": parsed.get("edges") or [],
+        }, call_meta
+    except httpx.TimeoutException:
+        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
+        call_meta["finish_reason"] = "timeout"
+        call_meta["error"] = "timeout"
+        return None, call_meta
+    except Exception as exc:
+        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
+        call_meta["finish_reason"] = "error"
+        call_meta["error"] = f"{type(exc).__name__}: {exc}"
+        return None, call_meta
+
+
 def generate_mindmap(
     elements: list[dict[str, Any]],
     model: str = DEFAULT_MODEL,

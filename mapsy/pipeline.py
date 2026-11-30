@@ -7,23 +7,23 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mapsy.llm import DEFAULT_MODEL, detect_sections, generate_mindmap
+from mapsy.llm import DEFAULT_MODEL, detect_sections, generate_section_mindmap
 from mapsy.parser import extract_elements, parse_pdf
 
 
 def config_hash(model: str, max_chars: int) -> str:
-    raw = json.dumps({"pipeline": "detect_plus_generate_baseline", "model": model, "max_chars": max_chars}, sort_keys=True)
+    raw = json.dumps({"pipeline": "per_section_mindmap", "model": model, "max_chars": max_chars}, sort_keys=True)
     return hashlib.sha256(raw.encode()).hexdigest()[:12]
 
 
 def run_pipeline(
     pdf_path: str | Path,
     model: str = DEFAULT_MODEL,
-    max_chars: int = 18000,
+    max_chars: int = 12000,
     parsed_json: dict[str, Any] | None = None,
     parse_ms: float | None = None,
 ) -> dict[str, Any]:
-    """Run the baseline pipeline on one PDF and return artifacts + timing/LLM metadata."""
+    """Parse PDF -> detect sections/chapters -> generate one multi-node mind map per section."""
     t_total = time.perf_counter()
     if parsed_json is None:
         parsed_json, parse_ms = parse_pdf(pdf_path)
@@ -31,9 +31,30 @@ def run_pipeline(
         parse_ms = parse_ms or 0.0
 
     elements = extract_elements(parsed_json)
-    detected_sections, detect_call = detect_sections(elements, model=model)
-    mindmap, gen_call = generate_mindmap(
-        elements, model=model, max_chars=max_chars, detected_sections=detected_sections
+    detected, detect_call = detect_sections(elements, model=model)
+    llm_calls = [detect_call]
+
+    raw_sections = (detected or {}).get("sections") or [
+        {"section_id": "s1", "title": Path(pdf_path).stem, "page_range": [1, max((e["page"] for e in elements), default=1)]}
+    ]
+
+    built_sections = []
+    gen_ms_total = 0.0
+    for sec in raw_sections:
+        sec_map, gen_call = generate_section_mindmap(sec, elements, model=model, max_chars=max_chars)
+        llm_calls.append(gen_call)
+        gen_ms_total += gen_call["latency_ms"]
+        if sec_map:
+            built_sections.append(sec_map)
+
+    mindmap = (
+        {
+            "title": (detected or {}).get("title") or Path(pdf_path).stem,
+            "doc_type": (detected or {}).get("doc_type") or "other",
+            "sections": built_sections,
+        }
+        if built_sections
+        else None
     )
     total_ms = (time.perf_counter() - t_total) * 1000.0
 
@@ -41,15 +62,15 @@ def run_pipeline(
         "document": Path(pdf_path).name,
         "parsed_json": parsed_json,
         "elements": elements,
-        "detected_sections": detected_sections,
+        "detected_sections": detected,
         "mindmap": mindmap,
         "timings_ms": {
             "parse": round(parse_ms, 2),
             "detect": round(detect_call["latency_ms"], 2),
-            "generate": round(gen_call["latency_ms"], 2),
+            "generate": round(gen_ms_total, 2),
             "total": round(total_ms, 2),
         },
-        "llm_calls": [detect_call, gen_call],
+        "llm_calls": llm_calls,
         "config_hash": config_hash(model, max_chars),
         "model": model,
     }
