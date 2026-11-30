@@ -7,6 +7,12 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 
+import fitz
+
+from eval.db import connect, create_run, insert_llm_calls, insert_metrics
+from eval.layer1 import eval_stage1_parsing, eval_stage2_chapters, eval_stage3_4_and_edges
+from eval.layer2 import eval_layer2_tree, mindmap_to_plain_tree
+from eval.layer3 import compute_layer3_from_calls
 from mapsy.llm import DEFAULT_MODEL
 from mapsy.pipeline import run_pipeline
 
@@ -33,6 +39,39 @@ async def generate(
         tmp.write(data)
         tmp.flush()
         result = run_pipeline(tmp.name, model=model, max_chars=max_chars)
+        with fitz.open(tmp.name) as pdf:
+            page_count = len(pdf)
+
+        # Log run + Layer 1-3 metrics to eval/eval.db so the dashboard updates automatically
+        doc_name = file.filename
+        l1 = (
+            eval_stage1_parsing(tmp.name, result["parsed_json"], result["elements"])
+            + eval_stage2_chapters(tmp.name, result["mindmap"], result["elements"], context_budget_chars=max_chars)
+            + eval_stage3_4_and_edges(tmp.name, result["mindmap"], result["elements"])
+        )
+        tree = mindmap_to_plain_tree(result["mindmap"]) if result["mindmap"] else []
+        source_text = "\n".join(e["text"] for e in result["elements"] if e.get("text"))
+        l2 = eval_layer2_tree(doc_name, tree, source_text, pdf_path=tmp.name)
+        calls = [{**c, "document": doc_name} for c in result["llm_calls"]]
+        l3 = compute_layer3_from_calls(
+            calls,
+            doc_node_counts={doc_name: len(tree)},
+            doc_parse_ms={doc_name: result["timings_ms"]["parse"]},
+            doc_page_counts={doc_name: page_count},
+        )
+        for m in l1:
+            m["document"] = doc_name
+        with connect() as conn:
+            rid = create_run(
+                conn,
+                system="Mapsy",
+                config_hash=result["config_hash"],
+                model_versions={"generator": model, "parser": "opendataloader-pdf-local"},
+                document_set="ui_upload",
+                notes=f"Uploaded {doc_name}",
+            )
+            insert_llm_calls(conn, rid, calls)
+            insert_metrics(conn, rid, l1 + l2 + l3)
 
     if not result["mindmap"]:
         err = result["llm_calls"][-1].get("error") or "LLM returned invalid JSON"

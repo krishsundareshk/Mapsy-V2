@@ -175,7 +175,14 @@
           },
           { selector: ':selected', style: { 'border-width': 3, 'border-color': '#facc15', 'line-color': '#facc15', 'target-arrow-color': '#facc15' } }
         ],
-        layout: { name: 'dagre', rankDir: 'LR', nodeSep: 40, rankSep: 90 }
+        layout: {
+          name: 'concentric',
+          concentric: node => 10 - (node.data('depth') ?? 1),
+          levelWidth: () => 1,
+          minNodeSpacing: 75,
+          padding: 40,
+          avoidOverlap: true
+        }
       });
 
       cy.on('tap', 'edge', evt => {
