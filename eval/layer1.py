@@ -184,7 +184,7 @@ def eval_stage2_chapters(
     """Stage 2: chapter/topic detection vs PyMuPDF bookmarks + reference-free chunkability."""
     doc_name = Path(pdf_path).name
     records: list[dict[str, Any]] = []
-    topics = (mindmap or {}).get("topics") or []
+    topics = (mindmap or {}).get("sections") or (mindmap or {}).get("topics") or []
 
     def add(name: str, val: float | None, direction: str, needs_ref: bool = False, meta: dict | None = None) -> None:
         records.append({
@@ -250,7 +250,8 @@ def eval_stage3_4_and_edges(
             "needs_reference": False, "role": role, "value": round(val, 4), "relative_only": relative_only,
         })
 
-    if not mindmap or not isinstance(mindmap.get("topics"), list) or not mindmap["topics"]:
+    sections = (mindmap or {}).get("sections") or (mindmap or {}).get("topics") or []
+    if not mindmap or not isinstance(sections, list) or not sections:
         add("generation", "gate_schema_valid", 0.0, "higher", role="gate")
         return records
 
@@ -265,7 +266,7 @@ def eval_stage3_4_and_edges(
     edge_endpoint_mention = 0
     edge_cite_valid = 0
 
-    for t in mindmap["topics"]:
+    for t in sections:
         nodes = t.get("nodes") or []
         edges = t.get("edges") or []
         id_map = {n.get("id"): n for n in nodes if n.get("id")}
@@ -306,7 +307,7 @@ def eval_stage3_4_and_edges(
             if cites and all(c in valid_elem_ids for c in cites):
                 edge_cite_valid += 1
 
-    add("generation", "gate_tree_valid_rate", tree_valid_count / len(mindmap["topics"]), "higher", role="gate")
+    add("generation", "gate_tree_valid_rate", tree_valid_count / len(sections), "higher", role="gate")
     add("generation", "max_depth", float(max_depth), "lower", role="target")
 
     if edge_total > 0:

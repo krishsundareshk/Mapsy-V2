@@ -25,7 +25,7 @@ def mindmap_to_plain_tree(mindmap: dict[str, Any]) -> list[dict[str, Any]]:
         return []
     root_id = "__doc_root__"
     tree = [{"id": root_id, "label": str(mindmap.get("title") or "Document"), "parent": None, "depth": 0}]
-    for t_idx, topic in enumerate(mindmap.get("topics") or []):
+    for t_idx, topic in enumerate(mindmap.get("sections") or mindmap.get("topics") or []):
         prefix = f"t{t_idx}_"
         nodes = topic.get("nodes") or []
         for n in nodes:

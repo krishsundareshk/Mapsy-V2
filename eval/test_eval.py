@@ -38,9 +38,10 @@ def run_checks() -> None:
         # 2. Sample mindmap matching baseline schema
         mindmap = {
             "title": "Sample Paper",
-            "topics": [
+            "doc_type": "paper",
+            "sections": [
                 {
-                    "topic_id": "t1",
+                    "section_id": "s1",
                     "title": "Attention Mechanism",
                     "page_range": [2, 2],
                     "nodes": [

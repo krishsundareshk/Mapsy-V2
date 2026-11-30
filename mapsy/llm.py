@@ -27,28 +27,32 @@ RELATION_VOCAB = [
     "leads_to",
 ]
 
-SYSTEM_PROMPT = f"""You are MAPSY, a concept-map generator.
-Given a parsed PDF document as JSON paragraphs (each with id, page, type, text),
-generate topic-wise mind maps as a single valid JSON object.
+SYSTEM_PROMPT = f"""You are MAPSY, a section-wise / chapter-wise concept-map generator.
+Given a parsed PDF document as JSON elements (each with id, page, type, text),
+detect the document's structure and generate ONE mind map per section or chapter:
+- For research papers: split by paper sections (e.g., Abstract, Introduction, Background, Methodology / Model Architecture, Experiments, Results, Conclusion).
+- For books, textbooks, or manuals: split by chapters based on the Table of Contents / index or chapter headings.
 
 Output ONLY valid JSON matching this exact schema:
 {{
   "title": "Document Title",
-  "topics": [
+  "doc_type": "paper" | "book" | "other",
+  "sections": [
     {{
-      "topic_id": "t1",
-      "title": "Topic Name",
+      "section_id": "s1",
+      "title": "Exact Section or Chapter Title",
       "page_range": [1, 2],
       "nodes": [
-        {{"id": "n1", "label": "Short concept label", "parent": null, "depth": 0, "cited_paragraph_ids": ["p1"]}}
+        {{"id": "n1", "label": "Short concept label", "parent": null, "depth": 0, "cited_paragraph_ids": ["p1"]}},
+        {{"id": "n2", "label": "Sub-concept label", "parent": "n1", "depth": 1, "cited_paragraph_ids": ["p2"]}}
       ],
       "edges": [
         {{
           "source": "n1",
           "target": "n2",
           "relation": "explains",
-          "explanation": "One concise sentence explaining how source relates to target based on the text.",
-          "cited_paragraph_ids": ["p1"]
+          "explanation": "One concise sentence explaining how n1 relates to n2 based on the text.",
+          "cited_paragraph_ids": ["p1", "p2"]
         }}
       ]
     }}
@@ -56,9 +60,11 @@ Output ONLY valid JSON matching this exact schema:
 }}
 
 Rules:
-- Each topic must be a valid tree: exactly one root node (parent: null, depth: 0); every other node's parent must exist in the same topic.
+- Create one entry in "sections" for each major section (papers) or chapter (books) present in the input, using its actual heading/title and page_range [start_page, end_page].
+- Each section must be a valid tree: exactly one root node (parent: null, depth: 0); every other node's parent must be an existing node id in the SAME section.
+- Every edge's "source" and "target" MUST be exact node IDs defined in the SAME section's "nodes" array (e.g. "n1", "n2"). Never invent node IDs in edges.
 - Use only relations from: {", ".join(RELATION_VOCAB)}.
-- Every edge must connect two node IDs in the same topic, include a clear explanation (not just restating labels), and cite paragraph IDs from the input.
+- Every edge must include a clear explanation mentioning the connected concepts (not just restating labels) and cite paragraph IDs from the input.
 - Keep node labels concise (2-6 words). No markdown fences, no commentary, JSON only."""
 
 
@@ -138,7 +144,8 @@ def generate_mindmap(
             return None, call_meta
 
         parsed = json.loads(content)
-        valid = isinstance(parsed, dict) and isinstance(parsed.get("topics"), list) and len(parsed["topics"]) > 0
+        sections = parsed.get("sections") or parsed.get("topics") if isinstance(parsed, dict) else None
+        valid = isinstance(sections, list) and len(sections) > 0
         call_meta["output_valid"] = valid
         if not valid:
             call_meta["error"] = "invalid_schema"

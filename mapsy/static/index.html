@@ -43,8 +43,8 @@
   </header>
   <main>
     <aside id="sidebar">
-      <h2>Topics</h2>
-      <div id="topicList" class="muted">No topics yet.</div>
+      <h2>Sections / Chapters</h2>
+      <div id="topicList" class="muted">No sections yet.</div>
     </aside>
     <div id="cy"></div>
     <aside id="inspector">
@@ -75,8 +75,9 @@
         currentData = json;
         const t = json.timings_ms;
         status.textContent = `${json.document} · parse ${Math.round(t.parse)}ms · LLM ${Math.round(t.generate)}ms · ${json.llm_call.input_tokens}→${json.llm_call.output_tokens} tok`;
-        renderTopicList(json.mindmap.topics);
-        if (json.mindmap.topics.length) renderTopic(0);
+        const sections = json.mindmap.sections || json.mindmap.topics || [];
+        renderTopicList(sections);
+        if (sections.length) renderTopic(0);
       } catch (e) {
         status.textContent = 'Error: ' + e.message;
       } finally {
@@ -101,7 +102,8 @@
     }
 
     function renderTopic(idx) {
-      const topic = currentData.mindmap.topics[idx];
+      const sections = currentData.mindmap.sections || currentData.mindmap.topics || [];
+      const topic = sections[idx];
       const elements = [];
       const nodeIds = new Set();
       (topic.nodes || []).forEach(n => {
