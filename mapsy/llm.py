@@ -241,7 +241,7 @@ def generate_section_mindmap(
         "model": model,
         "format": "json",
         "stream": False,
-        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT, "num_predict": 1536},
+        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT, "num_predict": 2500},
         "messages": [
             {"role": "system", "content": SECTION_MINDMAP_PROMPT},
             {"role": "user", "content": f"Section title: {title}\nSection JSON:\n{payload_text}"},
@@ -323,7 +323,7 @@ def generate_mindmap(
         "model": model,
         "format": "json",
         "stream": False,
-        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT, "num_predict": 1536},
+        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT, "num_predict": 2500},
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": f"{sec_hint}Document JSON:\n{payload_text}"},

@@ -104,11 +104,43 @@
     function renderTopic(idx) {
       const sections = currentData.mindmap.sections || currentData.mindmap.topics || [];
       const topic = sections[idx];
+      const rawNodes = topic.nodes || [];
+      const byId = Object.fromEntries(rawNodes.map(n => [n.id, n]));
+      // Compute true tree depth from parent links so root is always depth 0
+      const depthOf = id => {
+        let d = 0, cur = byId[id], seen = new Set();
+        while (cur && cur.parent && byId[cur.parent] && !seen.has(cur.id)) {
+          seen.add(cur.id);
+          cur = byId[cur.parent];
+          d++;
+        }
+        return d;
+      };
+      const byDepth = {};
+      rawNodes.forEach(n => {
+        const d = depthOf(n.id);
+        n._d = d;
+        (byDepth[d] = byDepth[d] || []).push(n);
+      });
+      // Deterministic radial positions: root at (0,0), depth k on ring k * 250px
+      const pos = {};
+      Object.entries(byDepth).forEach(([dStr, list]) => {
+        const d = Number(dStr);
+        const r = d === 0 ? 0 : d * 250;
+        list.forEach((n, i) => {
+          const angle = (2 * Math.PI * i) / Math.max(list.length, 1) - Math.PI / 2;
+          pos[n.id] = { x: Math.round(r * Math.cos(angle)), y: Math.round(r * Math.sin(angle)) };
+        });
+      });
+
       const elements = [];
       const nodeIds = new Set();
-      (topic.nodes || []).forEach(n => {
+      rawNodes.forEach(n => {
         nodeIds.add(n.id);
-        elements.push({ data: { id: n.id, label: n.label, depth: n.depth ?? 1, cited: n.cited_paragraph_ids || [] } });
+        elements.push({
+          data: { id: n.id, label: n.label, depth: n._d, cited: n.cited_paragraph_ids || [] },
+          position: pos[n.id]
+        });
       });
       (topic.edges || []).forEach((e, i) => {
         if (nodeIds.has(e.source) && nodeIds.has(e.target)) {
@@ -175,14 +207,7 @@
           },
           { selector: ':selected', style: { 'border-width': 3, 'border-color': '#facc15', 'line-color': '#facc15', 'target-arrow-color': '#facc15' } }
         ],
-        layout: {
-          name: 'concentric',
-          concentric: node => 10 - (node.data('depth') ?? 1),
-          levelWidth: () => 1,
-          minNodeSpacing: 75,
-          padding: 40,
-          avoidOverlap: true
-        }
+        layout: { name: 'preset', fit: true, padding: 50 }
       });
 
       cy.on('tap', 'edge', evt => {
