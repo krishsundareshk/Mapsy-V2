@@ -92,17 +92,114 @@ def _compact_input_json(elements: list[dict[str, Any]], max_chars: int = 18000) 
     return json.dumps(trimmed, ensure_ascii=False)
 
 
+DETECT_SECTIONS_PROMPT = """You are a document structure detector.
+Given a compact outline of a parsed PDF (headings and page snippets with page numbers),
+identify the major sections (for a research paper: e.g. Abstract, Introduction, Background, Methodology/Architecture, Experiments, Results, Conclusion)
+or chapters (for a book/manual: based on TOC/index or chapter headings).
+
+Output ONLY valid JSON matching this exact schema:
+{
+  "title": "Document Title",
+  "doc_type": "paper" | "book" | "other",
+  "sections": [
+    {"section_id": "s1", "title": "Section or Chapter Title", "page_range": [1, 2]}
+  ]
+}
+No markdown fences, no commentary, JSON only."""
+
+
+def _compact_outline_for_detection(elements: list[dict[str, Any]], max_chars: int = 12000) -> str:
+    """Build a full-document outline (headings + first snippet per page) so section detection sees all pages."""
+    outline: list[dict[str, Any]] = []
+    seen_pages: set[int] = set()
+    for e in elements:
+        txt = e.get("text", "").strip()
+        if not txt:
+            continue
+        is_heading = "heading" in e["type"] or "title" in e["type"] or (len(txt) < 90 and txt[:1].isdigit())
+        if is_heading or e["page"] not in seen_pages:
+            seen_pages.add(e["page"])
+            outline.append({"page": e["page"], "type": e["type"], "text": txt[:200]})
+    raw = json.dumps(outline, ensure_ascii=False)
+    return raw[:max_chars]
+
+
+def detect_sections(
+    elements: list[dict[str, Any]],
+    model: str = DEFAULT_MODEL,
+    timeout_s: float = 120.0,
+) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+    """Run an Ollama call to detect proper sections (papers) or chapters (books) across the full PDF."""
+    outline_text = _compact_outline_for_detection(elements)
+    body = {
+        "model": model,
+        "format": "json",
+        "stream": False,
+        "options": {"temperature": 0.1, "num_ctx": DEFAULT_CTX_LIMIT},
+        "messages": [
+            {"role": "system", "content": DETECT_SECTIONS_PROMPT},
+            {"role": "user", "content": f"Document outline:\n{outline_text}"},
+        ],
+    }
+    t0 = time.perf_counter()
+    call_meta: dict[str, Any] = {
+        "model": model,
+        "stage": "chapter_detection",
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "latency_ms": 0.0,
+        "finish_reason": "unknown",
+        "attempt_number": 1,
+        "output_valid": False,
+        "error": None,
+        "context_limit": DEFAULT_CTX_LIMIT,
+    }
+    try:
+        with httpx.Client(timeout=timeout_s) as client:
+            resp = client.post(f"{OLLAMA_URL}/api/chat", json=body)
+            resp.raise_for_status()
+            data = resp.json()
+        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
+        call_meta["input_tokens"] = int(data.get("prompt_eval_count") or 0)
+        call_meta["output_tokens"] = int(data.get("eval_count") or 0)
+        call_meta["finish_reason"] = str(data.get("done_reason") or ("stop" if data.get("done") else "length"))
+        content = (data.get("message") or {}).get("content") or ""
+        if not content.strip():
+            call_meta["error"] = "empty_response"
+            return None, call_meta
+        parsed = json.loads(content)
+        valid = isinstance(parsed, dict) and isinstance(parsed.get("sections"), list) and len(parsed["sections"]) > 0
+        call_meta["output_valid"] = valid
+        if not valid:
+            call_meta["error"] = "invalid_schema"
+        return parsed, call_meta
+    except httpx.TimeoutException:
+        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
+        call_meta["finish_reason"] = "timeout"
+        call_meta["error"] = "timeout"
+        return None, call_meta
+    except Exception as exc:
+        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
+        call_meta["finish_reason"] = "error"
+        call_meta["error"] = f"{type(exc).__name__}: {exc}"
+        return None, call_meta
+
+
 def generate_mindmap(
     elements: list[dict[str, Any]],
     model: str = DEFAULT_MODEL,
     max_chars: int = 18000,
     timeout_s: float = 180.0,
+    detected_sections: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    """Run a single Ollama call to produce topic-wise mind maps.
+    """Run an Ollama call to produce section/chapter-wise mind maps.
 
     Returns (mindmap_dict_or_None, llm_call_record).
     """
     payload_text = _compact_input_json(elements, max_chars=max_chars)
+    sec_hint = ""
+    if detected_sections and detected_sections.get("sections"):
+        sec_hint = f"\nUse these detected sections/chapters:\n{json.dumps(detected_sections['sections'], ensure_ascii=False)}\n"
     body = {
         "model": model,
         "format": "json",
@@ -110,7 +207,7 @@ def generate_mindmap(
         "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT},
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Document JSON:\n{payload_text}"},
+            {"role": "user", "content": f"{sec_hint}Document JSON:\n{payload_text}"},
         ],
     }
 

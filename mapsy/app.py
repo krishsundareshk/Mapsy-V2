@@ -16,7 +16,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 @app.get("/")
 def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/generate")
@@ -35,13 +35,19 @@ async def generate(
         result = run_pipeline(tmp.name, model=model, max_chars=max_chars)
 
     if not result["mindmap"]:
-        err = result["llm_calls"][0].get("error") or "LLM returned invalid JSON"
+        err = result["llm_calls"][-1].get("error") or "LLM returned invalid JSON"
         raise HTTPException(status_code=502, detail=f"Generation failed: {err}")
+
+    mm = result["mindmap"]
+    sections = mm.get("sections") or mm.get("topics") or []
+    mm["sections"] = sections
+    mm["topics"] = sections  # keep legacy key populated for any cached browser tab
 
     return {
         "document": file.filename,
-        "mindmap": result["mindmap"],
+        "mindmap": mm,
         "elements": {e["id"]: e for e in result["elements"]},
         "timings_ms": result["timings_ms"],
-        "llm_call": result["llm_calls"][0],
+        "llm_call": result["llm_calls"][-1],
+        "llm_calls": result["llm_calls"],
     }
