@@ -94,8 +94,8 @@ def _compact_input_json(elements: list[dict[str, Any]], max_chars: int = 18000) 
 
 DETECT_SECTIONS_PROMPT = """You are a document structure detector.
 Given a compact outline of a parsed PDF (headings and page snippets with page numbers),
-identify the major sections (for a research paper: e.g. Abstract, Introduction, Background, Methodology/Architecture, Experiments, Results, Conclusion)
-or chapters (for a book/manual: based on TOC/index or chapter headings).
+identify ONLY the 4 to 8 TOP-LEVEL major sections (for a research paper: e.g. Introduction, Background, Model Architecture, Training, Results, Conclusion — skip subsections, References, and Appendices)
+or top-level chapters (for a book/manual: based on TOC/index or chapter headings).
 
 Output ONLY valid JSON matching this exact schema:
 {
@@ -105,7 +105,7 @@ Output ONLY valid JSON matching this exact schema:
     {"section_id": "s1", "title": "Section or Chapter Title", "page_range": [1, 2]}
   ]
 }
-No markdown fences, no commentary, JSON only."""
+Return at most 8 top-level sections. No markdown fences, no commentary, JSON only."""
 
 
 def _compact_outline_for_detection(elements: list[dict[str, Any]], max_chars: int = 12000) -> str:
@@ -135,7 +135,7 @@ def detect_sections(
         "model": model,
         "format": "json",
         "stream": False,
-        "options": {"temperature": 0.1, "num_ctx": DEFAULT_CTX_LIMIT},
+        "options": {"temperature": 0.1, "num_ctx": DEFAULT_CTX_LIMIT, "num_predict": 1024},
         "messages": [
             {"role": "system", "content": DETECT_SECTIONS_PROMPT},
             {"role": "user", "content": f"Document outline:\n{outline_text}"},
@@ -241,7 +241,7 @@ def generate_section_mindmap(
         "model": model,
         "format": "json",
         "stream": False,
-        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT},
+        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT, "num_predict": 1536},
         "messages": [
             {"role": "system", "content": SECTION_MINDMAP_PROMPT},
             {"role": "user", "content": f"Section title: {title}\nSection JSON:\n{payload_text}"},
@@ -323,7 +323,7 @@ def generate_mindmap(
         "model": model,
         "format": "json",
         "stream": False,
-        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT},
+        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT, "num_predict": 1536},
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": f"{sec_hint}Document JSON:\n{payload_text}"},

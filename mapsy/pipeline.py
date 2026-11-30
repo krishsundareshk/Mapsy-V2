@@ -34,13 +34,14 @@ def run_pipeline(
     detected, detect_call = detect_sections(elements, model=model)
     llm_calls = [detect_call]
 
-    raw_sections = (detected or {}).get("sections") or [
+    raw_sections = ((detected or {}).get("sections") or [
         {"section_id": "s1", "title": Path(pdf_path).stem, "page_range": [1, max((e["page"] for e in elements), default=1)]}
-    ]
+    ])[:8]  # shortcut: cap at 8 sections for local 8GB VRAM latency; raise when parallelizing or using faster models
 
     built_sections = []
     gen_ms_total = 0.0
-    for sec in raw_sections:
+    for idx, sec in enumerate(raw_sections, 1):
+        print(f"  [{idx}/{len(raw_sections)}] Generating mind map: {sec.get('title', 'Section')}...", flush=True)
         sec_map, gen_call = generate_section_mindmap(sec, elements, model=model, max_chars=max_chars)
         llm_calls.append(gen_call)
         gen_ms_total += gen_call["latency_ms"]
