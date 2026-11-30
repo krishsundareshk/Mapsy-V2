@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAPSY — Topic-wise Mind Maps</title>
+  <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
+  <script src="https://unpkg.com/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: #1e293b; border-bottom: 1px solid #334155; flex-wrap: wrap; }
+    header h1 { font-size: 18px; font-weight: 700; color: #38bdf8; margin-right: 8px; }
+    input[type="file"], input[type="text"], select, button {
+      background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 6px 10px; font-size: 13px;
+    }
+    button { background: #0284c7; border-color: #0284c7; cursor: pointer; font-weight: 600; }
+    button:hover { background: #0369a1; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #status { font-size: 12px; color: #94a3b8; margin-left: auto; }
+    main { flex: 1; display: flex; overflow: hidden; }
+    #sidebar { width: 240px; background: #1e293b; border-right: 1px solid #334155; padding: 12px; overflow-y: auto; }
+    #sidebar h2 { font-size: 12px; text-transform: uppercase; color: #94a3b8; margin-bottom: 8px; letter-spacing: 0.05em; }
+    .topic-btn { width: 100%; text-align: left; background: #0f172a; border: 1px solid #334155; margin-bottom: 6px; padding: 8px; font-weight: 500; }
+    .topic-btn.active { border-color: #38bdf8; background: #0c4a6e; }
+    #cy { flex: 1; background: #0f172a; }
+    #inspector { width: 320px; background: #1e293b; border-left: 1px solid #334155; padding: 14px; overflow-y: auto; }
+    #inspector h2 { font-size: 13px; text-transform: uppercase; color: #94a3b8; margin-bottom: 10px; }
+    .card { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
+    .badge { display: inline-block; background: #0369a1; color: #e0f2fe; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
+    .muted { color: #94a3b8; font-size: 12px; }
+    .cite { background: #1e293b; border-left: 2px solid #38bdf8; padding: 6px 8px; margin-top: 6px; font-size: 12px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MAPSY</h1>
+    <input type="file" id="pdfFile" accept=".pdf" />
+    <input type="text" id="modelInput" value="llama3.2:3b" title="Ollama model" style="width: 140px;" />
+    <button id="genBtn">Generate Mind Map</button>
+    <span id="status">Upload a PDF to start</span>
+  </header>
+  <main>
+    <aside id="sidebar">
+      <h2>Topics</h2>
+      <div id="topicList" class="muted">No topics yet.</div>
+    </aside>
+    <div id="cy"></div>
+    <aside id="inspector">
+      <h2>Inspector</h2>
+      <div id="inspectorBody" class="muted">Click any node or edge to inspect its explanation and cited paragraphs.</div>
+    </aside>
+  </main>
+
+  <script>
+    cytoscape.use(cytoscapeDagre);
+    let currentData = null;
+    let cy = null;
+
+    document.getElementById('genBtn').addEventListener('click', async () => {
+      const fileInput = document.getElementById('pdfFile');
+      if (!fileInput.files.length) return alert('Choose a PDF first.');
+      const btn = document.getElementById('genBtn');
+      const status = document.getElementById('status');
+      btn.disabled = true;
+      status.textContent = 'Parsing PDF + calling Ollama...';
+      try {
+        const fd = new FormData();
+        fd.append('file', fileInput.files[0]);
+        fd.append('model', document.getElementById('modelInput').value.trim() || 'llama3.2:3b');
+        const res = await fetch('/api/generate', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.detail || 'Generation failed');
+        currentData = json;
+        const t = json.timings_ms;
+        status.textContent = `${json.document} · parse ${Math.round(t.parse)}ms · LLM ${Math.round(t.generate)}ms · ${json.llm_call.input_tokens}→${json.llm_call.output_tokens} tok`;
+        renderTopicList(json.mindmap.topics);
+        if (json.mindmap.topics.length) renderTopic(0);
+      } catch (e) {
+        status.textContent = 'Error: ' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function renderTopicList(topics) {
+      const list = document.getElementById('topicList');
+      list.innerHTML = '';
+      topics.forEach((t, idx) => {
+        const b = document.createElement('button');
+        b.className = 'topic-btn' + (idx === 0 ? ' active' : '');
+        b.textContent = `${t.title} (${(t.nodes || []).length} nodes)`;
+        b.onclick = () => {
+          document.querySelectorAll('.topic-btn').forEach(el => el.classList.remove('active'));
+          b.classList.add('active');
+          renderTopic(idx);
+        };
+        list.appendChild(b);
+      });
+    }
+
+    function renderTopic(idx) {
+      const topic = currentData.mindmap.topics[idx];
+      const elements = [];
+      const nodeIds = new Set();
+      (topic.nodes || []).forEach(n => {
+        nodeIds.add(n.id);
+        elements.push({ data: { id: n.id, label: n.label, depth: n.depth ?? 1, cited: n.cited_paragraph_ids || [] } });
+      });
+      (topic.edges || []).forEach((e, i) => {
+        if (nodeIds.has(e.source) && nodeIds.has(e.target)) {
+          elements.push({
+            data: {
+              id: `e_${i}`,
+              source: e.source,
+              target: e.target,
+              relation: e.relation || 'relates_to',
+              explanation: e.explanation || '',
+              cited: e.cited_paragraph_ids || []
+            }
+          });
+        }
+      });
+      // Add parent->child edges if not already present in edges
+      const edgePairs = new Set((topic.edges || []).map(e => `${e.source}->${e.target}`));
+      (topic.nodes || []).forEach((n, i) => {
+        if (n.parent && nodeIds.has(n.parent) && !edgePairs.has(`${n.parent}->${n.id}`)) {
+          elements.push({
+            data: { id: `p_${i}`, source: n.parent, target: n.id, relation: 'subtopic', explanation: 'Hierarchical parent-child relation.', cited: n.cited_paragraph_ids || [] }
+          });
+        }
+      });
+
+      if (cy) cy.destroy();
+      cy = cytoscape({
+        container: document.getElementById('cy'),
+        elements,
+        style: [
+          {
+            selector: 'node',
+            style: {
+              'label': 'data(label)',
+              'color': '#f8fafc',
+              'background-color': '#0284c7',
+              'text-valign': 'center',
+              'text-halign': 'center',
+              'text-wrap': 'wrap',
+              'text-max-width': '130px',
+              'font-size': '11px',
+              'width': 'label',
+              'height': 'label',
+              'padding': '10px',
+              'shape': 'round-rectangle'
+            }
+          },
+          { selector: 'node[depth = 0]', style: { 'background-color': '#7c3aed', 'font-weight': 'bold', 'font-size': '13px' } },
+          {
+            selector: 'edge',
+            style: {
+              'label': 'data(relation)',
+              'font-size': '10px',
+              'color': '#94a3b8',
+              'text-background-color': '#0f172a',
+              'text-background-opacity': 0.85,
+              'text-background-padding': '2px',
+              'width': 2,
+              'line-color': '#475569',
+              'target-arrow-color': '#475569',
+              'target-arrow-shape': 'triangle',
+              'curve-style': 'bezier'
+            }
+          },
+          { selector: ':selected', style: { 'border-width': 3, 'border-color': '#facc15', 'line-color': '#facc15', 'target-arrow-color': '#facc15' } }
+        ],
+        layout: { name: 'dagre', rankDir: 'LR', nodeSep: 40, rankSep: 90 }
+      });
+
+      cy.on('tap', 'edge', evt => {
+        const d = evt.target.data();
+        const srcLabel = cy.getElementById(d.source).data('label') || d.source;
+        const tgtLabel = cy.getElementById(d.target).data('label') || d.target;
+        showInspector(`
+          <div class="card">
+            <span class="badge">EDGE · ${escapeHtml(d.relation)}</span>
+            <div><strong>${escapeHtml(srcLabel)}</strong> → <strong>${escapeHtml(tgtLabel)}</strong></div>
+            <p style="margin-top:8px;">${escapeHtml(d.explanation || 'No explanation provided.')}</p>
+            ${renderCitations(d.cited)}
+          </div>
+        `);
+      });
+
+      cy.on('tap', 'node', evt => {
+        const d = evt.target.data();
+        showInspector(`
+          <div class="card">
+            <span class="badge">NODE · depth ${d.depth}</span>
+            <div><strong>${escapeHtml(d.label)}</strong></div>
+            ${renderCitations(d.cited)}
+          </div>
+        `);
+      });
+    }
+
+    function renderCitations(ids) {
+      if (!ids || !ids.length) return '<div class="muted" style="margin-top:8px;">No cited paragraphs.</div>';
+      const elems = currentData.elements || {};
+      return ids.map(id => {
+        const el = elems[id];
+        const text = el ? `[p.${el.page}] ${el.text.slice(0, 260)}` : '(paragraph not found)';
+        return `<div class="cite"><strong>${escapeHtml(id)}</strong>: ${escapeHtml(text)}</div>`;
+      }).join('');
+    }
+
+    function showInspector(html) { document.getElementById('inspectorBody').innerHTML = html; }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  </script>
+</body>
+</html>

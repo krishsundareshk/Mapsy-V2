@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAPSY — 3-Layer Evaluation Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; padding: 18px 24px; }
+    header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid #334155; padding-bottom: 12px; }
+    header h1 { font-size: 20px; color: #38bdf8; margin-right: 12px; }
+    select, button { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+    button { background: #0284c7; border-color: #0284c7; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #1e293b; border-color: #475569; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { padding: 8px 14px; border-radius: 6px; background: #1e293b; border: 1px solid #334155; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .tab.active { background: #0284c7; border-color: #38bdf8; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .card h2 { font-size: 14px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .stat { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 10px; }
+    .stat .label { font-size: 11px; color: #94a3b8; text-transform: uppercase; }
+    .stat .val { font-size: 20px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; font-weight: 600; font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge.rel { background: #78350f; color: #fde68a; }
+    .badge.ok { background: #064e3b; color: #6ee7b7; }
+    .badge.bad { background: #7f1d1d; color: #fca5a5; }
+    .badge.info { background: #1e3a8a; color: #bfdbfe; }
+    .banner { background: #1e293b; border-left: 3px solid #f59e0b; padding: 10px 12px; font-size: 12px; color: #fde68a; margin-bottom: 14px; border-radius: 4px; }
+    .muted { color: #94a3b8; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MAPSY Evaluation Dashboard</h1>
+    <label class="muted">Run:</label>
+    <select id="runSelect"></select>
+    <button id="markBestBtn" class="secondary">Mark as Previous Best</button>
+    <button id="refreshBtn" class="secondary">Refresh</button>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="overview">Run Overview</div>
+    <div class="tab" data-tab="layer1">Layer 1: Pipeline</div>
+    <div class="tab" data-tab="layer2">Layer 2: Map Value</div>
+    <div class="tab" data-tab="layer3">Layer 3: System &amp; LLM</div>
+  </div>
+
+  <section id="overview" class="panel active">
+    <div class="card">
+      <h2>Run Metadata</h2>
+      <div id="runMeta" class="grid"></div>
+    </div>
+    <div class="card">
+      <h2>Gate Status (No Hardcoded Targets)</h2>
+      <div id="gateStatus"></div>
+    </div>
+    <div class="card">
+      <h2>Comparison vs. Previous Best ("No Worse Than Previous Best")</h2>
+      <div id="vsBest"></div>
+    </div>
+  </section>
+
+  <section id="layer1" class="panel">
+    <div class="card">
+      <h2>Layer 1 — Pipeline Diagnostics (Mapsy Only)</h2>
+      <div id="l1Table"></div>
+    </div>
+    <div class="card">
+      <h2>Lowest-Agreement Pages (PyMuPDF Token F1 — Flag Only)</h2>
+      <div id="lowestPages" class="muted">Select a run to inspect.</div>
+    </div>
+  </section>
+
+  <section id="layer2" class="panel">
+    <div class="banner">
+      <strong>Known limitation:</strong> Images are out of scope for the MVP, so QA/coverage checks come from extracted text only, while NotebookLM may use content Mapsy doesn't extract. No composite score; node count is shown beside every Layer 2 metric. Small-LLM scores are tagged <em>relative only</em>.
+    </div>
+    <div class="card">
+      <h2>Layer 2 — Metrics (Distributions &amp; Node Counts, No Pass/Fail on Nodes)</h2>
+      <div id="l2Table"></div>
+    </div>
+    <div class="card">
+      <h2>Head-to-Head Paired Comparison (Bootstrap 95% CI + Win/Tie/Loss)</h2>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+        <span class="muted">Compare current run against:</span>
+        <select id="compareSelect"></select>
+        <button id="compareBtn">Compare</button>
+      </div>
+      <div id="compareTable" class="muted">Choose a second run (e.g. NotebookLM or previous baseline) to compare.</div>
+    </div>
+  </section>
+
+  <section id="layer3" class="panel">
+    <div class="card">
+      <h2>Layer 3 — Cost, Latency, Reliability &amp; Tokens (Derived from LLM Call Log)</h2>
+      <div id="l3Table"></div>
+    </div>
+    <div class="card">
+      <h2>Scaling: Input Tokens vs. LLM Latency (ms)</h2>
+      <canvas id="scalingChart" height="90"></canvas>
+    </div>
+    <div class="card">
+      <h2>Raw LLM Call Log</h2>
+      <div id="callLog"></div>
+    </div>
+  </section>
+
+  <script>
+    let runs = [];
+    let currentRun = null;
+    let scalingChart = null;
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.onclick = () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById(t.dataset.tab).classList.add('active');
+      };
+    });
+
+    async function loadRuns() {
+      const res = await fetch('/api/runs');
+      runs = await res.json();
+      const sel = document.getElementById('runSelect');
+      const cmp = document.getElementById('compareSelect');
+      sel.innerHTML = '';
+      cmp.innerHTML = '';
+      if (!runs.length) {
+        document.getElementById('runMeta').innerHTML = '<div class="muted">No runs logged yet. Run <code>python3 -m eval.run_eval run &lt;pdf&gt;</code> to populate.</div>';
+        return;
+      }
+      runs.forEach(r => {
+        const label = `#${r.id} · ${r.system} · ${r.document_set}${r.is_previous_best ? ' ★ BEST' : ''}`;
+        sel.add(new Option(label, r.id));
+        cmp.add(new Option(label, r.id));
+      });
+      await loadRun(runs[0].id);
+    }
+
+    async function loadRun(id) {
+      const res = await fetch(`/api/runs/${id}`);
+      currentRun = await res.json();
+      renderOverview();
+      renderLayer1();
+      renderLayer2();
+      renderLayer3();
+    }
+
+    function relBadge(m) {
+      return m.relative_only ? ' <span class="badge rel">relative only</span>' : '';
+    }
+
+    function renderOverview() {
+      const r = currentRun.run;
+      document.getElementById('runMeta').innerHTML = `
+        <div class="stat"><div class="label">System</div><div class="val">${r.system}</div></div>
+        <div class="stat"><div class="label">Document Set</div><div class="val">${r.document_set}</div></div>
+        <div class="stat"><div class="label">Config Hash</div><div class="val">${r.config_hash}</div></div>
+        <div class="stat"><div class="label">Created</div><div class="val" style="font-size:13px;">${r.created_at.slice(0,19)}</div></div>
+      `;
+      const gates = currentRun.metrics.filter(m => m.role === 'gate');
+      document.getElementById('gateStatus').innerHTML = gates.length ? `
+        <table><thead><tr><th>Layer</th><th>Stage</th><th>Document</th><th>Gate</th><th>Value</th></tr></thead>
+        <tbody>${gates.map(g => `<tr><td>L${g.layer}</td><td>${g.stage}</td><td>${g.document}</td><td>${g.name}</td><td>${g.value}</td></tr>`).join('')}</tbody></table>
+      ` : '<div class="muted">No gates recorded for this run.</div>';
+
+      const vs = currentRun.vs_previous_best;
+      if (!vs.previous_best_id) {
+        document.getElementById('vsBest').innerHTML = '<div class="muted">No previous best run marked for this system yet.</div>';
+        return;
+      }
+      document.getElementById('vsBest').innerHTML = `
+        <div class="muted" style="margin-bottom:8px;">Comparing against Run #${vs.previous_best_id}</div>
+        <table><thead><tr><th>Layer</th><th>Stage</th><th>Metric</th><th>Current</th><th>Prev Best</th><th>Delta</th><th>Status</th></tr></thead>
+        <tbody>${vs.diffs.map(d => `
+          <tr>
+            <td>L${d.layer}</td><td>${d.stage}</td><td>${d.name}${relBadge(d)}</td>
+            <td>${d.current}</td><td>${d.previous_best}</td><td>${d.delta >= 0 ? '+' : ''}${d.delta}</td>
+            <td><span class="badge ${d.no_worse ? 'ok' : 'bad'}">${d.no_worse ? 'NO WORSE' : 'REGRESSED'}</span></td>
+          </tr>`).join('')}</tbody></table>
+      `;
+    }
+
+    function renderLayer1() {
+      const l1 = currentRun.metrics.filter(m => m.layer === 1);
+      document.getElementById('l1Table').innerHTML = l1.length ? `
+        <table><thead><tr><th>Stage</th><th>Document</th><th>Metric</th><th>Role</th><th>Value</th></tr></thead>
+        <tbody>${l1.map(m => `<tr><td>${m.stage}</td><td>${m.document}</td><td>${m.name}${relBadge(m)}</td><td><span class="badge info">${m.role}</span></td><td>${m.value}</td></tr>`).join('')}</tbody></table>
+      ` : '<div class="muted">No Layer 1 metrics (Mapsy only).</div>';
+
+      const f1s = l1.filter(m => m.name === 'pymupdf_token_f1_mean' && m.meta && m.meta.lowest_pages);
+      document.getElementById('lowestPages').innerHTML = f1s.length ? f1s.map(m => `
+        <div style="margin-bottom:8px;"><strong>${m.document}</strong>: ${m.meta.lowest_pages.map(p => `p.${p.page} (F1=${p.f1})`).join(', ')}</div>
+      `).join('') : '<div class="muted">No per-page agreement data.</div>';
+    }
+
+    function renderLayer2() {
+      const l2 = currentRun.metrics.filter(m => m.layer === 2);
+      document.getElementById('l2Table').innerHTML = l2.length ? `
+        <table><thead><tr><th>Stage</th><th>Document</th><th>Metric</th><th>Value</th><th>Node Count</th></tr></thead>
+        <tbody>${l2.map(m => `<tr><td>${m.stage}</td><td>${m.document}</td><td>${m.name}${relBadge(m)}</td><td>${m.value}</td><td>${m.node_count ?? '-'}</td></tr>`).join('')}</tbody></table>
+      ` : '<div class="muted">No Layer 2 metrics.</div>';
+    }
+
+    function renderLayer3() {
+      const l3 = currentRun.metrics.filter(m => m.layer === 3);
+      document.getElementById('l3Table').innerHTML = l3.length ? `
+        <table><thead><tr><th>Stage</th><th>Document</th><th>Metric</th><th>Value</th></tr></thead>
+        <tbody>${l3.map(m => `<tr><td>${m.stage}</td><td>${m.document}</td><td>${m.name}</td><td>${m.value}</td></tr>`).join('')}</tbody></table>
+      ` : '<div class="muted">No Layer 3 metrics.</div>';
+
+      const calls = currentRun.llm_calls || [];
+      document.getElementById('callLog').innerHTML = calls.length ? `
+        <table><thead><tr><th>Doc</th><th>Stage</th><th>Model</th><th>In Tok</th><th>Out Tok</th><th>Latency (ms)</th><th>Valid</th><th>Finish</th></tr></thead>
+        <tbody>${calls.map(c => `<tr><td>${c.document}</td><td>${c.stage}</td><td>${c.model}</td><td>${c.input_tokens}</td><td>${c.output_tokens}</td><td>${Math.round(c.latency_ms)}</td><td>${c.output_valid ? '✓' : '✗'}</td><td>${c.finish_reason}</td></tr>`).join('')}</tbody></table>
+      ` : '<div class="muted">No LLM calls recorded.</div>';
+
+      if (scalingChart) scalingChart.destroy();
+      const ctx = document.getElementById('scalingChart').getContext('2d');
+      scalingChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+          datasets: [{
+            label: 'LLM Calls',
+            data: calls.map(c => ({ x: c.input_tokens, y: Math.round(c.latency_ms) })),
+            backgroundColor: '#38bdf8'
+          }]
+        },
+        options: {
+          scales: {
+            x: { title: { display: true, text: 'Input Tokens', color: '#94a3b8' }, ticks: { color: '#94a3b8' } },
+            y: { title: { display: true, text: 'Latency (ms)', color: '#94a3b8' }, ticks: { color: '#94a3b8' } }
+          },
+          plugins: { legend: { labels: { color: '#e2e8f0' } } }
+        }
+      });
+    }
+
+    document.getElementById('runSelect').onchange = e => loadRun(Number(e.target.value));
+    document.getElementById('refreshBtn').onclick = loadRuns;
+    document.getElementById('markBestBtn').onclick = async () => {
+      if (!currentRun) return;
+      await fetch(`/api/runs/${currentRun.run.id}/mark-best`, { method: 'POST' });
+      await loadRuns();
+    };
+    document.getElementById('compareBtn').onclick = async () => {
+      if (!currentRun) return;
+      const otherId = Number(document.getElementById('compareSelect').value);
+      const res = await fetch(`/api/compare?run_a=${currentRun.run.id}&run_b=${otherId}`);
+      const data = await res.json();
+      if (!data.paired.length) {
+        document.getElementById('compareTable').innerHTML = '<div class="muted">No overlapping documents between these two runs.</div>';
+        return;
+      }
+      document.getElementById('compareTable').innerHTML = `
+        <table><thead><tr><th>Metric</th><th>n</th><th>Run A (nodes)</th><th>Run B (nodes)</th><th>Paired Diff [95% CI]</th><th>W / T / L</th></tr></thead>
+        <tbody>${data.paired.map(p => `
+          <tr>
+            <td>${p.metric}${relBadge(p)}</td><td>${p.n_papers}</td>
+            <td>${p.mean_a} (${p.mean_nodes_a})</td><td>${p.mean_b} (${p.mean_nodes_b})</td>
+            <td>${p.paired_diff} [${p.ci_low}, ${p.ci_high}]</td>
+            <td>${p.wins} / ${p.ties} / ${p.losses}</td>
+          </tr>`).join('')}</tbody></table>
+      `;
+    };
+
+    loadRuns();
+  </script>
+</body>
+</html>

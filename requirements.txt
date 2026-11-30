@@ -1,0 +1,7 @@
+opendataloader-pdf
+pymupdf
+fastapi
+uvicorn
+python-multipart
+pydantic
+httpx
