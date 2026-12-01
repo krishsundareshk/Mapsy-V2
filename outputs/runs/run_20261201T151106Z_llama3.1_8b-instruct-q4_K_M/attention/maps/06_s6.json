@@ -1,0 +1,209 @@
+{
+  "section_id": "s6",
+  "title": "Results",
+  "page_range": [
+    8
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Results",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p114"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Machine Translation",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p116"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "English-to-German",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p116"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "English-to-French",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p117"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Base Model",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p118"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Big Model",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p118"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Training Cost",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p109"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Residual Dropout",
+      "parent": "n6",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p112"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Label Smoothing",
+      "parent": "n6",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p113"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Hyperparameters",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p118"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Model Variations",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p120"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Evaluation",
+      "parent": "n11",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p120"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "Results section describes the performance of the models on various tasks.",
+      "cited_paragraph_ids": [
+        "p114"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n5",
+      "relation": "uses",
+      "explanation": "Base model is used to evaluate the performance on various tasks.",
+      "cited_paragraph_ids": [
+        "p118"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n6",
+      "relation": "uses",
+      "explanation": "Big model is used to evaluate the performance on various tasks.",
+      "cited_paragraph_ids": [
+        "p118"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "Machine translation task is explained in detail for English-to-German translation.",
+      "cited_paragraph_ids": [
+        "p116"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "Machine translation task is explained in detail for English-to-French translation.",
+      "cited_paragraph_ids": [
+        "p117"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n7",
+      "relation": "causes",
+      "explanation": "English-to-German translation task causes a significant increase in training cost.",
+      "cited_paragraph_ids": [
+        "p109"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n8",
+      "relation": "uses",
+      "explanation": "Big model uses residual dropout to improve performance.",
+      "cited_paragraph_ids": [
+        "p112"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n9",
+      "relation": "uses",
+      "explanation": "Big model uses label smoothing to improve performance.",
+      "cited_paragraph_ids": [
+        "p113"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n10",
+      "relation": "uses",
+      "explanation": "Base model uses hyperparameters to improve performance.",
+      "cited_paragraph_ids": [
+        "p118"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "explains",
+      "explanation": "Model variations are explained in detail for evaluation.",
+      "cited_paragraph_ids": [
+        "p120"
+      ]
+    }
+  ]
+}

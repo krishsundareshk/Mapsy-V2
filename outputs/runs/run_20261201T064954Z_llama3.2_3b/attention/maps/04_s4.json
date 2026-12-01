@@ -1,0 +1,262 @@
+{
+  "section_id": "s4",
+  "title": "Why Self-Attention",
+  "page_range": [
+    6,
+    7
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Self-Attention",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p80",
+        "p93"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Computational Complexity",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p80",
+        "p96"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Recurrent Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p96",
+        "p98"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Convolutional Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p98",
+        "p100"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Path Length",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p95",
+        "p97"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Self-Attention Advantages",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p99",
+        "p101"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Training Data",
+      "parent": "n6",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p101",
+        "p103"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Hardware and Schedule",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p103",
+        "p105"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Optimizer",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p105",
+        "p107"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Regularization",
+      "parent": "n9",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p108",
+        "p110"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Positional Encoding",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p83",
+        "p86"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "PE(pos,2i) and PE(pos,2i+1)",
+      "parent": "n11",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p86",
+        "p87"
+      ]
+    },
+    {
+      "id": "n13",
+      "label": "Comparison to Recurrent and Convolutional Layers",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p93",
+        "p94"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "Self-attention layers have a lower computational complexity than recurrent layers, especially when the sequence length is smaller than the representation dimensionality.",
+      "cited_paragraph_ids": [
+        "p80",
+        "p96"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "is_a",
+      "explanation": "Self-attention layers are a type of neural network layer.",
+      "cited_paragraph_ids": [
+        "p80",
+        "p98"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n4",
+      "relation": "is_a",
+      "explanation": "Self-attention layers are a type of neural network layer.",
+      "cited_paragraph_ids": [
+        "p80",
+        "p98"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n5",
+      "relation": "depends_on",
+      "explanation": "The path length between long-range dependencies in the network is an important factor in learning long-range dependencies.",
+      "cited_paragraph_ids": [
+        "p95",
+        "p97"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n6",
+      "relation": "uses",
+      "explanation": "Self-attention layers can be used to improve the performance of neural network models.",
+      "cited_paragraph_ids": [
+        "p99",
+        "p101"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n7",
+      "relation": "uses",
+      "explanation": "Self-attention layers require large amounts of training data to learn effectively.",
+      "cited_paragraph_ids": [
+        "p101",
+        "p103"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "relation": "uses",
+      "explanation": "Self-attention layers require powerful hardware to train efficiently.",
+      "cited_paragraph_ids": [
+        "p103",
+        "p105"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n9",
+      "relation": "uses",
+      "explanation": "Self-attention layers require careful optimization to achieve good performance.",
+      "cited_paragraph_ids": [
+        "p105",
+        "p107"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n10",
+      "relation": "uses",
+      "explanation": "Self-attention layers require regularization techniques to prevent overfitting.",
+      "cited_paragraph_ids": [
+        "p108",
+        "p110"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n11",
+      "relation": "uses",
+      "explanation": "Self-attention layers use positional encoding to learn the relative position of tokens in the sequence.",
+      "cited_paragraph_ids": [
+        "p83",
+        "p86"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n12",
+      "relation": "uses",
+      "explanation": "Self-attention layers use PE(pos,2i) and PE(pos,2i+1) to encode the position of tokens in the sequence.",
+      "cited_paragraph_ids": [
+        "p86",
+        "p87"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n13",
+      "relation": "contrasts_with",
+      "explanation": "Self-attention layers contrast with recurrent and convolutional layers in terms of their computational complexity and path length.",
+      "cited_paragraph_ids": [
+        "p93",
+        "p94"
+      ]
+    }
+  ]
+}

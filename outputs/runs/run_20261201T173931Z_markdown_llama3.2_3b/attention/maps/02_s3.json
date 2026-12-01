@@ -1,0 +1,273 @@
+{
+  "section_id": "s3",
+  "title": "Model Architecture",
+  "page_range": [
+    1,
+    3
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Model Architecture",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p20"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Transformer",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p20"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Encoder-Decoder Architecture",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Self-Attention",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p30"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Multi-Head Attention",
+      "parent": "n4",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Residual Connections",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Position-Wise Fully Connected Feed-Forward Network",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Attention Mechanism",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p26"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Intra-Attention",
+      "parent": "n8",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p30"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "End-to-End Memory Networks",
+      "parent": "n8",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p31"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Recurrent Neural Networks",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p24"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Gated Recurrent Neural Networks",
+      "parent": "n11",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p24"
+      ]
+    },
+    {
+      "id": "n13",
+      "label": "Convolutional Neural Networks",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p29"
+      ]
+    },
+    {
+      "id": "n14",
+      "label": "ByteNet",
+      "parent": "n13",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p28"
+      ]
+    },
+    {
+      "id": "n15",
+      "label": "ConvS2S",
+      "parent": "n13",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p28"
+      ]
+    },
+    {
+      "id": "n16",
+      "label": "Extended Neural GPU",
+      "parent": "n13",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p28"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "The Transformer is a new model architecture that replaces traditional recurrent neural networks with self-attention mechanisms.",
+      "cited_paragraph_ids": [
+        "p20"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "The Transformer is based on an encoder-decoder architecture, which is a common approach in sequence modeling and transduction problems.",
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "is_a",
+      "explanation": "Self-attention is a key component of the Transformer architecture.",
+      "cited_paragraph_ids": [
+        "p30"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n5",
+      "relation": "is_a",
+      "explanation": "Multi-head attention is a variant of self-attention that uses multiple attention mechanisms to capture different types of dependencies.",
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n6",
+      "relation": "is_a",
+      "explanation": "Residual connections are used to facilitate the residual connections around each of the two sub-layers.",
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n7",
+      "relation": "is_a",
+      "explanation": "Position-wise fully connected feed-forward networks are used to transform the output of the self-attention mechanism.",
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n9",
+      "relation": "is_a",
+      "explanation": "Intra-attention is a type of self-attention that is used to compute representations of a single sequence.",
+      "cited_paragraph_ids": [
+        "p30"
+      ]
+    },
+    {
+      "source": "n9",
+      "target": "n10",
+      "relation": "contrasts_with",
+      "explanation": "End-to-end memory networks are based on a recurrent attention mechanism, which is different from the Transformer architecture.",
+      "cited_paragraph_ids": [
+        "p31"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "is_a",
+      "explanation": "Gated recurrent neural networks are a type of recurrent neural network that uses gates to control the flow of information.",
+      "cited_paragraph_ids": [
+        "p24"
+      ]
+    },
+    {
+      "source": "n12",
+      "target": "n13",
+      "relation": "is_a",
+      "explanation": "Convolutional neural networks are a type of neural network that uses convolutional layers to process data.",
+      "cited_paragraph_ids": [
+        "p24"
+      ]
+    },
+    {
+      "source": "n13",
+      "target": "n14",
+      "relation": "is_a",
+      "explanation": "ByteNet is a type of convolutional neural network that uses a novel architecture to process data.",
+      "cited_paragraph_ids": [
+        "p28"
+      ]
+    },
+    {
+      "source": "n13",
+      "target": "n15",
+      "relation": "is_a",
+      "explanation": "ConvS2S is a type of convolutional neural network that uses a different architecture to process data.",
+      "cited_paragraph_ids": [
+        "p28"
+      ]
+    },
+    {
+      "source": "n13",
+      "target": "n16",
+      "relation": "is_a",
+      "explanation": "Extended Neural GPU is a type of neural network that uses a novel architecture to process data.",
+      "cited_paragraph_ids": [
+        "p28"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "section_id": "s7",
+  "title": "Training",
+  "page_range": [
+    7
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Training",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p101"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Computational Performance",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p101"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Self-Attention",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p101"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Convolutional Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p102"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Separable Convolutions",
+      "parent": "n4",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p102"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Interpretability",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p103"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Training Data",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p105"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "WMT Dataset",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Batching",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Hardware",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p107"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "GPUs",
+      "parent": "n10",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p108"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Optimizer",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p109"
+      ]
+    },
+    {
+      "id": "n13",
+      "label": "Adam Optimizer",
+      "parent": "n12",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p110"
+      ]
+    },
+    {
+      "id": "n14",
+      "label": "Learning Rate",
+      "parent": "n13",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p111"
+      ]
+    },
+    {
+      "id": "n15",
+      "label": "Regularization",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p113"
+      ]
+    },
+    {
+      "id": "n16",
+      "label": "Types of Regularization",
+      "parent": "n15",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p113"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "Training involves improving computational performance, which is a key aspect of our approach.",
+      "cited_paragraph_ids": [
+        "p101"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "uses",
+      "explanation": "Self-attention is used to improve computational performance.",
+      "cited_paragraph_ids": [
+        "p101"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "contrasts_with",
+      "explanation": "Convolutional layers are more expensive than recurrent layers, but self-attention is more efficient.",
+      "cited_paragraph_ids": [
+        "p102"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n5",
+      "relation": "extends",
+      "explanation": "Separable convolutions decrease the complexity of convolutional layers.",
+      "cited_paragraph_ids": [
+        "p102"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n6",
+      "relation": "yields",
+      "explanation": "Self-attention can yield more interpretable models.",
+      "cited_paragraph_ids": [
+        "p103"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n7",
+      "relation": "describes",
+      "explanation": "This section describes the training regime for our models.",
+      "cited_paragraph_ids": [
+        "p104"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n8",
+      "relation": "uses",
+      "explanation": "We trained on the WMT 2014 English-German dataset.",
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n9",
+      "relation": "uses",
+      "explanation": "We batched sentence pairs together by approximate sequence length.",
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n10",
+      "relation": "describes",
+      "explanation": "This section describes the hardware used for training.",
+      "cited_paragraph_ids": [
+        "p107"
+      ]
+    },
+    {
+      "source": "n10",
+      "target": "n11",
+      "relation": "uses",
+      "explanation": "We trained our models on one machine with 8 NVIDIA P100 GPUs.",
+      "cited_paragraph_ids": [
+        "p108"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n12",
+      "relation": "describes",
+      "explanation": "This section describes the optimizer used for training.",
+      "cited_paragraph_ids": [
+        "p109"
+      ]
+    },
+    {
+      "source": "n12",
+      "target": "n13",
+      "relation": "uses",
+      "explanation": "We used the Adam optimizer.",
+      "cited_paragraph_ids": [
+        "p110"
+      ]
+    },
+    {
+      "source": "n13",
+      "target": "n14",
+      "relation": "uses",
+      "explanation": "We varied the learning rate over the course of training.",
+      "cited_paragraph_ids": [
+        "p111"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n15",
+      "relation": "describes",
+      "explanation": "This section describes the regularization used during training.",
+      "cited_paragraph_ids": [
+        "p113"
+      ]
+    }
+  ]
+}

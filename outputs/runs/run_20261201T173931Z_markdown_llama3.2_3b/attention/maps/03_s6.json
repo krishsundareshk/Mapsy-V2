@@ -1,0 +1,237 @@
+{
+  "section_id": "s6",
+  "title": "Results",
+  "page_range": [
+    6,
+    8
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Self-Attention",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p97",
+        "p100"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Recurrent Layers",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p99",
+        "p101"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Convolutional Layers",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p102",
+        "p104"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Positional Encoding",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p87",
+        "p90"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Table 1: Complexity Comparison",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p83",
+        "p84",
+        "p85"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "BLEU Scores",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p121",
+        "p123",
+        "p124"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Training Regime",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p105",
+        "p108",
+        "p112"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Regularization Techniques",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p113",
+        "p114",
+        "p118"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Dropout",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p119"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Label Smoothing",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p119"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Machine Translation Results",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p122",
+        "p123",
+        "p124"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Model Variations",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p127",
+        "p128"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "is_a",
+      "explanation": "Recurrent layers are a type of layer that connects all pairs of input and output positions.",
+      "cited_paragraph_ids": [
+        "p99",
+        "p101"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "is_a",
+      "explanation": "Convolutional layers are a type of layer that connects all pairs of input and output positions.",
+      "cited_paragraph_ids": [
+        "p102",
+        "p104"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n4",
+      "relation": "is_a",
+      "explanation": "Positional encoding is a technique used to inject information about the relative or absolute position of tokens in a sequence.",
+      "cited_paragraph_ids": [
+        "p87",
+        "p90"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n5",
+      "relation": "explains",
+      "explanation": "Table 1 compares the complexity of different layer types.",
+      "cited_paragraph_ids": [
+        "p83",
+        "p84",
+        "p85"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n6",
+      "relation": "explains",
+      "explanation": "BLEU scores are a measure of translation quality.",
+      "cited_paragraph_ids": [
+        "p121",
+        "p123",
+        "p124"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n7",
+      "relation": "explains",
+      "explanation": "The training regime for the model includes various hyperparameters.",
+      "cited_paragraph_ids": [
+        "p105",
+        "p108",
+        "p112"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "Regularization techniques are used to prevent overfitting.",
+      "cited_paragraph_ids": [
+        "p113",
+        "p114",
+        "p118"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n9",
+      "relation": "uses",
+      "explanation": "Dropout is a regularization technique used to prevent overfitting.",
+      "cited_paragraph_ids": [
+        "p119"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n10",
+      "relation": "uses",
+      "explanation": "Label smoothing is a regularization technique used to prevent overfitting.",
+      "cited_paragraph_ids": [
+        "p119"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "explains",
+      "explanation": "Model variations are used to evaluate the importance of different components of the Transformer.",
+      "cited_paragraph_ids": [
+        "p127",
+        "p128"
+      ]
+    }
+  ]
+}

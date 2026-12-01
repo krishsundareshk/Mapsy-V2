@@ -20,7 +20,7 @@ from eval.layer2 import (
 )
 from eval.layer3 import compute_layer3_from_calls
 from mapsy.llm import DEFAULT_MODEL
-from mapsy.parser import extract_elements, parse_pdfs_batch
+from mapsy.parser import extract_elements, extract_elements_from_markdown, parse_pdf_markdown, parse_pdfs_batch
 from mapsy.pipeline import config_hash, run_pipeline
 
 
@@ -86,6 +86,7 @@ def save_rep_artifacts(
         "max_chars": max_chars,
         "model": res["model"],
         "config_hash": res["config_hash"],
+        "input_format": res.get("input_format", "json"),
         "input_cost_per_1m": input_cost_per_1m,
         "output_cost_per_1m": output_cost_per_1m,
         "reference_sections": reference_sections,
@@ -106,7 +107,10 @@ def evaluate_from_artifacts(
         parsed_json = parsed_json_override
     else:
         parsed_json = json.loads((artifact_dir / "parsed.json").read_text(encoding="utf-8"))
-    elements = extract_elements(parsed_json)
+    if meta.get("input_format") == "markdown" or parsed_json.get("format") == "markdown":
+        elements = extract_elements_from_markdown(parsed_json.get("markdown", ""))
+    else:
+        elements = extract_elements(parsed_json)
 
     detected_sections = json.loads((artifact_dir / "detected_sections.json").read_text(encoding="utf-8"))
     expected_sections = json.loads((artifact_dir / "expected_sections.json").read_text(encoding="utf-8"))
@@ -171,27 +175,43 @@ def evaluate_mapsy(
     mark_best: bool,
     db_path: Path | None = None,
     artifacts_root: Path | None = None,
+    input_format: str = "json",
 ) -> int:
     """Batch-parse PDFs, generate & persist artifacts, then evaluate from artifacts and write to SQLite."""
     conn = connect(db_path) if db_path else connect()
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    root = (artifacts_root or Path("outputs/runs")) / f"run_{ts}_{model.replace(':', '_')}"
+    root = (artifacts_root or Path("outputs/runs")) / f"run_{ts}_{input_format}_{model.replace(':', '_')}"
 
-    parsed_batch, batch_parse_ms = parse_pdfs_batch(pdf_paths)
-    per_doc_parse_ms = batch_parse_ms / max(len(pdf_paths), 1)
+    if input_format == "markdown":
+        parsed_batch = {}
+        per_doc_parse_ms = 0.0
+    else:
+        parsed_batch, batch_parse_ms = parse_pdfs_batch(pdf_paths)
+        per_doc_parse_ms = batch_parse_ms / max(len(pdf_paths), 1)
 
     all_metrics: list[dict[str, Any]] = []
     all_calls: list[dict[str, Any]] = []
 
     for pdf_path in pdf_paths:
         resolved = str(pdf_path.resolve())
-        parsed_json = parsed_batch.get(resolved, {})
-        res = run_pipeline(pdf_path, model=model, max_chars=max_chars, parsed_json=parsed_json, parse_ms=per_doc_parse_ms)
+        if input_format == "markdown":
+            md_text, doc_parse_ms = parse_pdf_markdown(pdf_path)
+            res = run_pipeline(
+                pdf_path, model=model, max_chars=max_chars,
+                parsed_markdown=md_text, parse_ms=doc_parse_ms, input_format="markdown",
+            )
+        else:
+            parsed_json = parsed_batch.get(resolved, {})
+            doc_parse_ms = per_doc_parse_ms
+            res = run_pipeline(
+                pdf_path, model=model, max_chars=max_chars,
+                parsed_json=parsed_json, parse_ms=doc_parse_ms, input_format="json",
+            )
         with fitz.open(resolved) as pdf:
             page_count = len(pdf)
 
         doc_dir = root / pdf_path.stem
-        save_rep_artifacts(doc_dir, pdf_path, res, per_doc_parse_ms, page_count, max_chars=max_chars)
+        save_rep_artifacts(doc_dir, pdf_path, res, doc_parse_ms, page_count, max_chars=max_chars)
         m, c, _meta = evaluate_from_artifacts(doc_dir)
         all_metrics.extend(m)
         all_calls.extend(c)
@@ -199,11 +219,12 @@ def evaluate_mapsy(
     run_id = create_run(
         conn,
         system="Mapsy",
-        config_hash=config_hash(model, max_chars),
-        model_versions={"generator": model, "parser": "opendataloader-pdf-local"},
+        config_hash=config_hash(model, max_chars, input_format=input_format),
+        model_versions={"generator": model, "parser": f"opendataloader-pdf-{input_format}"},
         document_set=document_set,
         notes=notes,
         model=model,
+        mode=input_format,
         artifact_dir=str(root.resolve()),
     )
     insert_llm_calls(conn, run_id, all_calls)
@@ -260,6 +281,7 @@ def main() -> None:
     p_run.add_argument("--model", default=DEFAULT_MODEL)
     p_run.add_argument("--max-chars", type=int, default=12000)
     p_run.add_argument("--doc-set", default="baseline")
+    p_run.add_argument("--input-format", choices=["json", "markdown"], default="json")
     p_run.add_argument("--notes", default="")
     p_run.add_argument("--mark-best", action="store_true")
 
@@ -277,7 +299,9 @@ def main() -> None:
         pdfs = sorted(args.target.glob("*.pdf")) if args.target.is_dir() else [args.target]
         if not pdfs:
             raise SystemExit(f"No PDFs found at {args.target}")
-        rid = evaluate_mapsy(pdfs, args.model, args.max_chars, args.doc_set, args.notes, args.mark_best)
+        rid = evaluate_mapsy(
+            pdfs, args.model, args.max_chars, args.doc_set, args.notes, args.mark_best, input_format=args.input_format
+        )
         print(f"Evaluation complete: run_id={rid} ({len(pdfs)} PDFs)")
     elif args.cmd == "rerun":
         target = args.artifact_dir

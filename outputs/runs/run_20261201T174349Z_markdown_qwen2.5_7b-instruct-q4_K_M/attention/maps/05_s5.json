@@ -1,0 +1,242 @@
+{
+  "section_id": "s5",
+  "title": "Training",
+  "page_range": [
+    7,
+    7
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Training",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p104"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Training Data and Batching",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p105"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "WMT 2014 English-German Dataset",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Byte-Pair Encoding",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "WMT 2014 English-French Dataset",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Word-Piece Encoding",
+      "parent": "n5",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Batching Strategy",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Hardware and Schedule",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p107"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Training Time",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p108"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Optimizer",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p109"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Adam Optimizer",
+      "parent": "n10",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p110"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Learning Rate Schedule",
+      "parent": "n11",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p111",
+        "p112"
+      ]
+    },
+    {
+      "id": "n13",
+      "label": "Regularization",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p113"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "part_of",
+      "explanation": "Training data and batching are part of the training process.",
+      "cited_paragraph_ids": [
+        "p104",
+        "p105"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "relation": "part_of",
+      "explanation": "Hardware and schedule details are part of the training process.",
+      "cited_paragraph_ids": [
+        "p104",
+        "p107"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n10",
+      "relation": "part_of",
+      "explanation": "Optimizer is part of the training process.",
+      "cited_paragraph_ids": [
+        "p104",
+        "p109"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n13",
+      "relation": "part_of",
+      "explanation": "Regularization is part of the training process.",
+      "cited_paragraph_ids": [
+        "p104",
+        "p113"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "uses",
+      "explanation": "The WMT 2014 English-German dataset uses byte-pair encoding.",
+      "cited_paragraph_ids": [
+        "p105",
+        "p106"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n5",
+      "relation": "uses",
+      "explanation": "The WMT 2014 English-French dataset uses word-piece encoding.",
+      "cited_paragraph_ids": [
+        "p105",
+        "p106"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n7",
+      "relation": "defines",
+      "explanation": "Batching strategy is defined in the training data and batching section.",
+      "cited_paragraph_ids": [
+        "p105",
+        "p106"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n9",
+      "relation": "explains",
+      "explanation": "Training time is explained in the hardware and schedule section.",
+      "cited_paragraph_ids": [
+        "p107",
+        "p108"
+      ]
+    },
+    {
+      "source": "n10",
+      "target": "n11",
+      "relation": "uses",
+      "explanation": "Adam optimizer is used in the optimizer section.",
+      "cited_paragraph_ids": [
+        "p109",
+        "p110"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "defines",
+      "explanation": "Learning rate schedule is defined in the Adam optimizer section.",
+      "cited_paragraph_ids": [
+        "p110",
+        "p111",
+        "p112"
+      ]
+    },
+    {
+      "source": "n13",
+      "target": "n12",
+      "relation": "contrasts_with",
+      "explanation": "Regularization and learning rate schedule are contrasting concepts in the training process.",
+      "cited_paragraph_ids": [
+        "p113",
+        "p111",
+        "p112"
+      ]
+    }
+  ]
+}

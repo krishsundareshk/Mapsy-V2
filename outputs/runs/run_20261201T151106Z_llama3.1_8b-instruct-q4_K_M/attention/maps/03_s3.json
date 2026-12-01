@@ -1,0 +1,226 @@
+{
+  "section_id": "s3",
+  "title": "Model Architecture",
+  "page_range": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Model Architecture",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p36"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Encoder and Decoder",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p37"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Encoder Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Decoder Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Self-Attention Mechanism",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Positionwise Feed-Forward Network",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Multi-Head Attention",
+      "parent": "n4",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p61"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Attention Function",
+      "parent": "n7",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p48"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Scaled Dot-Product Attention",
+      "parent": "n8",
+      "depth": 5,
+      "cited_paragraph_ids": [
+        "p48"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Additive Attention",
+      "parent": "n8",
+      "depth": 5,
+      "cited_paragraph_ids": [
+        "p53"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Dot-Product Attention",
+      "parent": "n8",
+      "depth": 5,
+      "cited_paragraph_ids": [
+        "p53"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Masking",
+      "parent": "n4",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "The Transformer model architecture is composed of an encoder and decoder stack.",
+      "cited_paragraph_ids": [
+        "p36",
+        "p37"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "part_of",
+      "explanation": "The encoder and decoder are composed of identical layers.",
+      "cited_paragraph_ids": [
+        "p37",
+        "p39"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "part_of",
+      "explanation": "The decoder is also composed of a stack of identical layers.",
+      "cited_paragraph_ids": [
+        "p37",
+        "p40"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n5",
+      "relation": "is_a",
+      "explanation": "Each encoder layer has a self-attention mechanism.",
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n6",
+      "relation": "is_a",
+      "explanation": "Each encoder layer has a positionwise feed-forward network.",
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n7",
+      "relation": "is_a",
+      "explanation": "The decoder layers have a multi-head attention mechanism.",
+      "cited_paragraph_ids": [
+        "p40",
+        "p61"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "Multi-head attention is a type of attention function.",
+      "cited_paragraph_ids": [
+        "p61",
+        "p48"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n9",
+      "relation": "is_a",
+      "explanation": "Scaled dot-product attention is a type of attention function.",
+      "cited_paragraph_ids": [
+        "p48"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n10",
+      "relation": "contrasts_with",
+      "explanation": "Additive attention is a different type of attention function.",
+      "cited_paragraph_ids": [
+        "p53"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n11",
+      "relation": "contrasts_with",
+      "explanation": "Dot-product attention is a different type of attention function.",
+      "cited_paragraph_ids": [
+        "p53"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n12",
+      "relation": "uses",
+      "explanation": "The decoder layers use masking to prevent positions from attending to subsequent positions.",
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    }
+  ]
+}

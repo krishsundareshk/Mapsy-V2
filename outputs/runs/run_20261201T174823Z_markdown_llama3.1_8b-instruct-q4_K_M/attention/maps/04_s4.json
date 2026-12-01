@@ -1,0 +1,210 @@
+{
+  "section_id": "s4",
+  "title": "Why Self-Attention",
+  "page_range": [
+    6
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Self-Attention",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p97"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Computational Complexity",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p98",
+        "p100"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Parallelization",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p99"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Path Length",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p99"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Recurrent Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p100"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Self-Attention Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p100"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Sequential Operations",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p99"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Long-Range Dependencies",
+      "parent": "n4",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p99"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Positional Encoding",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p87"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Sine and Cosine Functions",
+      "parent": "n9",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p89"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Learned Positional Embeddings",
+      "parent": "n9",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p95"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Extrapolation to Longer Sequences",
+      "parent": "n11",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p95"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "Self-attention layers are compared to recurrent and convolutional layers in terms of computational complexity, parallelization, and path length.",
+      "cited_paragraph_ids": [
+        "p97"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "Self-attention layers are compared to recurrent and convolutional layers in terms of parallelization.",
+      "cited_paragraph_ids": [
+        "p97"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "Self-attention layers are compared to recurrent and convolutional layers in terms of path length.",
+      "cited_paragraph_ids": [
+        "p97"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n5",
+      "relation": "contrasts_with",
+      "explanation": "Self-attention layers have lower computational complexity than recurrent layers.",
+      "cited_paragraph_ids": [
+        "p100"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n6",
+      "relation": "explains",
+      "explanation": "Self-attention layers have lower computational complexity than recurrent layers.",
+      "cited_paragraph_ids": [
+        "p100"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n7",
+      "relation": "explains",
+      "explanation": "Self-attention layers have lower sequential operations than recurrent layers.",
+      "cited_paragraph_ids": [
+        "p99"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "Self-attention layers have shorter path length than recurrent layers.",
+      "cited_paragraph_ids": [
+        "p99"
+      ]
+    },
+    {
+      "source": "n9",
+      "target": "n10",
+      "relation": "uses",
+      "explanation": "Sine and cosine functions are used in positional encoding.",
+      "cited_paragraph_ids": [
+        "p89"
+      ]
+    },
+    {
+      "source": "n9",
+      "target": "n11",
+      "relation": "uses",
+      "explanation": "Learned positional embeddings are used in positional encoding.",
+      "cited_paragraph_ids": [
+        "p95"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "explains",
+      "explanation": "Learned positional embeddings allow the model to extrapolate to longer sequences.",
+      "cited_paragraph_ids": [
+        "p95"
+      ]
+    }
+  ]
+}

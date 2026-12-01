@@ -1,0 +1,230 @@
+{
+  "section_id": "s5",
+  "title": "Results",
+  "page_range": [
+    8,
+    10
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Results",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p114"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Machine Translation",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p115",
+        "p116",
+        "p117"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Big Model Performance",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p116"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Base Model Performance",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p117"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Model Variations",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p120"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Dropout Rate",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p112"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Label Smoothing",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p113"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "English Constituency Parsing",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p153"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "WSJ Training",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p155"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Semi-Supervised Training",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p155"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Conclusion",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p179"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Future Research",
+      "parent": "n11",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p182"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "part_of",
+      "explanation": "Machine translation is a part of the results section, detailing the performance of the models on specific translation tasks.",
+      "cited_paragraph_ids": [
+        "p115",
+        "p116",
+        "p117"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n5",
+      "relation": "part_of",
+      "explanation": "Model variations are part of the results section, evaluating the impact of different model configurations.",
+      "cited_paragraph_ids": [
+        "p114",
+        "p120"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "relation": "part_of",
+      "explanation": "English constituency parsing is another task evaluated in the results section.",
+      "cited_paragraph_ids": [
+        "p153"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n11",
+      "relation": "leads_to",
+      "explanation": "The conclusion section summarizes the findings and future research directions based on the results.",
+      "cited_paragraph_ids": [
+        "p179"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "The big model performance on the WMT 2014 English-to-German translation task is explained in detail.",
+      "cited_paragraph_ids": [
+        "p116",
+        "p117"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "The base model performance on the WMT 2014 English-to-French translation task is explained in detail.",
+      "cited_paragraph_ids": [
+        "p117"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n6",
+      "relation": "uses",
+      "explanation": "Dropout rate is used in the model variations to evaluate the impact of different configurations.",
+      "cited_paragraph_ids": [
+        "p112",
+        "p120"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n7",
+      "relation": "uses",
+      "explanation": "Label smoothing is used in the model variations to evaluate the impact of different configurations.",
+      "cited_paragraph_ids": [
+        "p113",
+        "p120"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n9",
+      "relation": "part_of",
+      "explanation": "WSJ training is part of the English constituency parsing task.",
+      "cited_paragraph_ids": [
+        "p155",
+        "p156"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n10",
+      "relation": "part_of",
+      "explanation": "Semi-supervised training is part of the English constituency parsing task.",
+      "cited_paragraph_ids": [
+        "p155",
+        "p156"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "extends",
+      "explanation": "Future research directions are extended from the results and conclusions of the current work.",
+      "cited_paragraph_ids": [
+        "p179",
+        "p182"
+      ]
+    }
+  ]
+}

@@ -49,6 +49,56 @@ def parse_pdf(pdf_path: str | Path) -> tuple[dict[str, Any], float]:
     return batch.get(resolved, {}), elapsed_ms
 
 
+import re
+
+_PAGE_SEP = "<!-- MAPSY_PAGE_BREAK -->"
+
+
+def parse_pdf_markdown(pdf_path: str | Path) -> tuple[str, float]:
+    """Parse a single PDF into page-delimited Markdown via opendataloader-pdf."""
+    p = Path(pdf_path).resolve()
+    t0 = time.perf_counter()
+    md_text = ""
+    with tempfile.TemporaryDirectory(prefix="mapsy_odl_md_") as tmp_dir:
+        opendataloader_pdf.convert(
+            input_path=[str(p)],
+            output_dir=tmp_dir,
+            format="markdown",
+            markdown_page_separator=f"\n{_PAGE_SEP}\n",
+            quiet=True,
+        )
+        out_dir = Path(tmp_dir)
+        candidate = out_dir / f"{p.stem}.md"
+        if not candidate.exists():
+            matches = list(out_dir.glob(f"{p.stem}*.md"))
+            candidate = matches[0] if matches else candidate
+        if candidate.exists():
+            md_text = candidate.read_text(encoding="utf-8")
+    return md_text, (time.perf_counter() - t0) * 1000.0
+
+
+def extract_elements_from_markdown(md_text: str) -> list[dict[str, Any]]:
+    """Convert page-delimited Markdown into ordered element dicts with stable p1..pN IDs."""
+    chunks = md_text.split(_PAGE_SEP)
+    if chunks and not chunks[0].strip():
+        chunks = chunks[1:]
+    elements: list[dict[str, Any]] = []
+    for page_idx, page_md in enumerate(chunks, start=1):
+        for block in re.split(r"\n\s*\n", page_md):
+            txt = block.strip()
+            if not txt:
+                continue
+            etype = "heading" if txt.startswith("#") else ("table" if txt.startswith("|") else "paragraph")
+            elements.append({
+                "id": f"p{len(elements) + 1}",
+                "type": etype,
+                "page": page_idx,
+                "bbox": None,
+                "text": txt,
+            })
+    return elements
+
+
 def extract_elements(doc_json: dict[str, Any]) -> list[dict[str, Any]]:
     """Flatten opendataloader-pdf JSON tree into ordered element dicts with stable IDs."""
     elements: list[dict[str, Any]] = []

@@ -1,0 +1,193 @@
+{
+  "section_id": "s6",
+  "title": "Conclusion",
+  "page_range": [
+    10
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Transformer's Performance",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p140",
+        "p141"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Comparison with RNN",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p141"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Advantages over RNN",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p141"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Comparison with BerkeleyParser",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p141"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Advantages over BerkeleyParser",
+      "parent": "n4",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p141"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Future Research Directions",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p145"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Applying Attention-based Models",
+      "parent": "n6",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p145"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Extending the Transformer",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p145"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Code Availability",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p146"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Acknowledgements",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p147"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "References",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p149"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "The Transformer outperforms RNN models in certain tasks.",
+      "cited_paragraph_ids": [
+        "p140",
+        "p141"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n4",
+      "relation": "contrasts_with",
+      "explanation": "The Transformer also outperforms the BerkeleyParser in certain tasks.",
+      "cited_paragraph_ids": [
+        "p141"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "The Transformer's advantages over RNN models include its ability to handle long-range dependencies.",
+      "cited_paragraph_ids": [
+        "p141"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n5",
+      "relation": "explains",
+      "explanation": "The Transformer's advantages over the BerkeleyParser include its ability to handle large input sequences.",
+      "cited_paragraph_ids": [
+        "p141"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n7",
+      "relation": "explains",
+      "explanation": "Future research directions include applying attention-based models to other tasks.",
+      "cited_paragraph_ids": [
+        "p145"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "Future research directions include extending the Transformer to handle input and output modalities other than text.",
+      "cited_paragraph_ids": [
+        "p145"
+      ]
+    },
+    {
+      "source": "n9",
+      "target": null,
+      "relation": "uses",
+      "explanation": "The code used to train and evaluate the models is available at https://github.com/tensorflow/tensor2tensor.",
+      "cited_paragraph_ids": [
+        "p146"
+      ]
+    },
+    {
+      "source": "n10",
+      "target": null,
+      "relation": "uses",
+      "explanation": "We are grateful to Nal Kalchbrenner and Stephan Gouws for their fruitful comments, corrections and inspiration.",
+      "cited_paragraph_ids": [
+        "p147"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": null,
+      "relation": "defines",
+      "explanation": "A list of references cited in this work.",
+      "cited_paragraph_ids": [
+        "p149"
+      ]
+    }
+  ]
+}

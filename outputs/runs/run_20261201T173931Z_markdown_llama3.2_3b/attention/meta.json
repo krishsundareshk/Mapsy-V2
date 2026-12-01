@@ -1,0 +1,13 @@
+{
+  "pdf_path": "/home/krish/Projects/MAPSY/attention.pdf",
+  "document": "attention.pdf",
+  "parse_ms": 1398.4871410066262,
+  "page_count": 15,
+  "max_chars": 12000,
+  "model": "llama3.2:3b",
+  "config_hash": "93f4d1a5036b",
+  "input_format": "markdown",
+  "input_cost_per_1m": null,
+  "output_cost_per_1m": null,
+  "reference_sections": null
+}

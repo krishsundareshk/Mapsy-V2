@@ -1,0 +1,210 @@
+{
+  "section_id": "s1",
+  "title": "Introduction",
+  "page_range": [
+    2
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Introduction",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p23"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Recurrent Neural Networks",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p24"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Limitations of Recurrent Models",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p25"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Attention Mechanisms",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p26"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Transformer Architecture",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p27"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Background",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p28"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Extended Neural GPU and ByteNet",
+      "parent": "n6",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p29"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Self-Attention",
+      "parent": "n6",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p30"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "End-to-End Memory Networks",
+      "parent": "n6",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p31"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Transformer Advantages",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p32"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Encoder-Decoder Structure",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Auto-Regressive Decoding",
+      "parent": "n11",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "describes",
+      "explanation": "The introduction discusses recurrent neural networks as state-of-the-art approaches in sequence modeling and transduction problems.",
+      "cited_paragraph_ids": [
+        "p23",
+        "p24"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n4",
+      "relation": "uses",
+      "explanation": "Attention mechanisms are used in conjunction with recurrent networks to model dependencies without regard to their distance in the input or output sequences.",
+      "cited_paragraph_ids": [
+        "p26"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n5",
+      "relation": "proposes",
+      "explanation": "The Transformer architecture eschews recurrence and relies entirely on an attention mechanism to draw global dependencies between input and output.",
+      "cited_paragraph_ids": [
+        "p27"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "The limitations of recurrent models are discussed, including the difficulty of parallelization within training examples.",
+      "cited_paragraph_ids": [
+        "p25"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n8",
+      "relation": "motivates",
+      "explanation": "Self-attention is motivated as a mechanism for relating different positions of a single sequence to compute a representation of the sequence.",
+      "cited_paragraph_ids": [
+        "p30"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n10",
+      "relation": "motivates",
+      "explanation": "The Transformer's advantages over other models are discussed, including its ability to rely entirely on self-attention.",
+      "cited_paragraph_ids": [
+        "p32"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n7",
+      "relation": "extends",
+      "explanation": "The Extended Neural GPU and ByteNet models use convolutional neural networks as basic building blocks to compute hidden representations in parallel.",
+      "cited_paragraph_ids": [
+        "p29"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n8",
+      "relation": "uses",
+      "explanation": "Self-attention is used in a variety of tasks, including reading comprehension and abstractive summarization.",
+      "cited_paragraph_ids": [
+        "p30"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n9",
+      "relation": "uses",
+      "explanation": "End-to-end memory networks use a recurrent attention mechanism instead of sequence-aligned recurrence.",
+      "cited_paragraph_ids": [
+        "p31"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "uses",
+      "explanation": "Auto-regressive decoding is used in the encoder-decoder structure to generate output sequences one element at a time.",
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "section_id": "s3",
+  "title": "Model Architecture",
+  "page_range": [
+    3
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Model Architecture",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p35",
+        "p36"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Encoder and Decoder Stacks",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p38"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Encoder Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Decoder Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Self-Attention Mechanism",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Feed-Forward Network",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Multi-Head Attention",
+      "parent": "n4",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Layer Normalization",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Residual Connections",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "The Transformer model architecture is composed of encoder and decoder stacks.",
+      "cited_paragraph_ids": [
+        "p35",
+        "p36"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "part_of",
+      "explanation": "The encoder and decoder stacks are composed of identical layers.",
+      "cited_paragraph_ids": [
+        "p38"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "part_of",
+      "explanation": "The encoder and decoder stacks are composed of identical layers.",
+      "cited_paragraph_ids": [
+        "p38"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n5",
+      "relation": "is_a",
+      "explanation": "Each encoder layer has a multi-head self-attention mechanism.",
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n6",
+      "relation": "is_a",
+      "explanation": "Each encoder layer has a simple, positionwise fully connected feed-forward network.",
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n7",
+      "relation": "is_a",
+      "explanation": "Each decoder layer has a multi-head attention mechanism.",
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n8",
+      "relation": "uses",
+      "explanation": "Each encoder layer uses layer normalization.",
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n9",
+      "relation": "uses",
+      "explanation": "Each encoder layer uses residual connections.",
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    }
+  ]
+}

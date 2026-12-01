@@ -1,0 +1,213 @@
+{
+  "section_id": "s3",
+  "title": "Model Architecture",
+  "page_range": [
+    2,
+    3
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Model Architecture",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p23",
+        "p33"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Encoder-Decoder Structure",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Self-Attention Mechanism",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p37",
+        "p39"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Multi-Head Self-Attention",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Positionwise Feed-Forward Network",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Residual Connections",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Layer Normalization",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Decoder Stack",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Multi-Head Self-Attention in Decoder",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Masking in Decoder",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "The Model Architecture introduces the Encoder-Decoder structure, which is further detailed in the subsequent sections.",
+      "cited_paragraph_ids": [
+        "p23",
+        "p33"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "part_of",
+      "explanation": "The Encoder-Decoder structure includes the Self-Attention Mechanism, which is further broken down into Multi-Head Self-Attention and Positionwise Feed-Forward Network.",
+      "cited_paragraph_ids": [
+        "p34",
+        "p37",
+        "p39"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n5",
+      "relation": "part_of",
+      "explanation": "The Encoder-Decoder structure includes the Positionwise Feed-Forward Network as one of its sub-layers.",
+      "cited_paragraph_ids": [
+        "p34",
+        "p39"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n6",
+      "relation": "uses",
+      "explanation": "Residual Connections are used in the Encoder-Decoder structure to facilitate the model's architecture.",
+      "cited_paragraph_ids": [
+        "p34",
+        "p39"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n7",
+      "relation": "uses",
+      "explanation": "Layer Normalization is used in the Encoder-Decoder structure to facilitate the model's architecture.",
+      "cited_paragraph_ids": [
+        "p34",
+        "p39"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n4",
+      "relation": "is_a",
+      "explanation": "Multi-Head Self-Attention is a specific implementation of the Self-Attention Mechanism.",
+      "cited_paragraph_ids": [
+        "p37",
+        "p39"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n5",
+      "relation": "uses",
+      "explanation": "The Self-Attention Mechanism uses the Positionwise Feed-Forward Network as one of its sub-layers.",
+      "cited_paragraph_ids": [
+        "p37",
+        "p39"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n6",
+      "relation": "uses",
+      "explanation": "The Self-Attention Mechanism uses Residual Connections to facilitate the model's architecture.",
+      "cited_paragraph_ids": [
+        "p37",
+        "p39"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n7",
+      "relation": "uses",
+      "explanation": "The Self-Attention Mechanism uses Layer Normalization to facilitate the model's architecture.",
+      "cited_paragraph_ids": [
+        "p37",
+        "p39"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n9",
+      "relation": "part_of",
+      "explanation": "The Decoder Stack includes the Multi-Head Self-Attention sub-layer.",
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n10",
+      "relation": "uses",
+      "explanation": "The Decoder Stack uses Masking to prevent positions from attending to subsequent positions.",
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    }
+  ]
+}

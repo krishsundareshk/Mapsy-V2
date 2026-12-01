@@ -1,0 +1,173 @@
+{
+  "section_id": "s7",
+  "title": "Conclusion",
+  "page_range": [
+    10,
+    10
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Conclusion",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p141",
+        "p142",
+        "p143",
+        "p144",
+        "p145",
+        "p146",
+        "p147"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Transformer Model",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p143"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Attention Mechanism",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p143"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Performance",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p140",
+        "p144"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Translation Tasks",
+      "parent": "n4",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p144"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "State-of-the-Art",
+      "parent": "n5",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p144"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Future Research",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p145"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Code Availability",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p146"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Acknowledgements",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p147"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "defines",
+      "explanation": "The Transformer model is defined as the first sequence transduction model based entirely on attention, as stated in [p143].",
+      "cited_paragraph_ids": [
+        "p143"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "uses",
+      "explanation": "The attention mechanism is used in the Transformer model, as mentioned in [p143].",
+      "cited_paragraph_ids": [
+        "p143"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "The conclusion explains the performance of the Transformer model, as seen in [p140] and [p144].",
+      "cited_paragraph_ids": [
+        "p140",
+        "p144"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n5",
+      "relation": "part_of",
+      "explanation": "The performance of the Transformer model is discussed in the context of translation tasks, as stated in [p144].",
+      "cited_paragraph_ids": [
+        "p144"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n6",
+      "relation": "leads_to",
+      "explanation": "The state-of-the-art performance on translation tasks leads to the conclusion that the Transformer outperforms previous models, as mentioned in [p144].",
+      "cited_paragraph_ids": [
+        "p144"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n7",
+      "relation": "extends",
+      "explanation": "Future research is discussed in the conclusion, as seen in [p145].",
+      "cited_paragraph_ids": [
+        "p145"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "The conclusion explains the availability of the code used for training and evaluating the models, as stated in [p146].",
+      "cited_paragraph_ids": [
+        "p146"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n9",
+      "relation": "acknowledges",
+      "explanation": "The conclusion acknowledges the contributions of other researchers, as mentioned in [p147].",
+      "cited_paragraph_ids": [
+        "p147"
+      ]
+    }
+  ]
+}

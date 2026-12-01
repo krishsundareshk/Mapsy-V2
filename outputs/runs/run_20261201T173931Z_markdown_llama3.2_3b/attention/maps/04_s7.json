@@ -1,0 +1,249 @@
+{
+  "section_id": "s7",
+  "title": "Conclusion",
+  "page_range": [
+    7,
+    10
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Conclusion",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p101"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Self-Attention",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p101",
+        "p102"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Computational Performance",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p102",
+        "p103"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Convolutional Layers",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p103",
+        "p104"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Training Data and Batching",
+      "parent": "n4",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p104",
+        "p105"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Hardware and Schedule",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p105",
+        "p106"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Optimizer",
+      "parent": "n6",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p106",
+        "p107"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Regularization",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p107",
+        "p108"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Training Results",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p108",
+        "p109"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Machine Translation",
+      "parent": "n9",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p109",
+        "p110"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Model Variations",
+      "parent": "n10",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p110",
+        "p111"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "English Constituency Parsing",
+      "parent": "n11",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p111",
+        "p112"
+      ]
+    },
+    {
+      "id": "n13",
+      "label": "Conclusion",
+      "parent": "n12",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p112",
+        "p113"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "Self-attention is a mechanism that allows the model to focus on specific parts of the input sequence.",
+      "cited_paragraph_ids": [
+        "p101"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "Computational performance is a critical aspect of self-attention, and convolutional layers can be used to improve it.",
+      "cited_paragraph_ids": [
+        "p102"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "Convolutional layers can be used to improve computational performance, but they can also be expensive.",
+      "cited_paragraph_ids": [
+        "p103"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n5",
+      "relation": "explains",
+      "explanation": "Training data and batching are critical aspects of self-attention, and hardware and schedule can also impact performance.",
+      "cited_paragraph_ids": [
+        "p104"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n6",
+      "relation": "explains",
+      "explanation": "The optimizer and regularization techniques can also impact performance.",
+      "cited_paragraph_ids": [
+        "p105"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n7",
+      "relation": "explains",
+      "explanation": "Regularization techniques can help prevent overfitting.",
+      "cited_paragraph_ids": [
+        "p106"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "Training results can be used to evaluate the performance of self-attention.",
+      "cited_paragraph_ids": [
+        "p107"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n9",
+      "relation": "explains",
+      "explanation": "Machine translation is a critical application of self-attention.",
+      "cited_paragraph_ids": [
+        "p108"
+      ]
+    },
+    {
+      "source": "n9",
+      "target": "n10",
+      "relation": "explains",
+      "explanation": "Model variations can be used to improve the performance of self-attention.",
+      "cited_paragraph_ids": [
+        "p109"
+      ]
+    },
+    {
+      "source": "n10",
+      "target": "n11",
+      "relation": "explains",
+      "explanation": "English constituency parsing is another application of self-attention.",
+      "cited_paragraph_ids": [
+        "p110"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "explains",
+      "explanation": "The Transformer generalizes well to English constituency parsing.",
+      "cited_paragraph_ids": [
+        "p111"
+      ]
+    },
+    {
+      "source": "n12",
+      "target": "n13",
+      "relation": "explains",
+      "explanation": "The conclusion summarizes the main points of self-attention.",
+      "cited_paragraph_ids": [
+        "p112"
+      ]
+    }
+  ]
+}

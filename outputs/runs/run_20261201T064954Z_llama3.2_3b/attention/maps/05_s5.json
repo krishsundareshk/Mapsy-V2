@@ -1,0 +1,356 @@
+{
+  "section_id": "s5",
+  "title": "Training Data and Batching",
+  "page_range": [
+    7,
+    8
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Training Data",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p97",
+        "p101",
+        "p104",
+        "p108",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Batching",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p97",
+        "p101",
+        "p104",
+        "p108",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Self-Attention",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p97",
+        "p102",
+        "p106",
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Convolutional Layers",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p98",
+        "p102",
+        "p104",
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Regularization",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Dropout",
+      "parent": "n5",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Label Smoothing",
+      "parent": "n5",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Transformer Model",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p102",
+        "p106",
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Hyperparameter Tuning",
+      "parent": "n8",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p106",
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Beam Search",
+      "parent": "n8",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Model Variations",
+      "parent": "n8",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p120"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "The training data is used to train the model, and batching is a technique used to improve computational performance.",
+      "cited_paragraph_ids": [
+        "p97",
+        "p101",
+        "p104",
+        "p108",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "The self-attention mechanism is used in the model to process input sequences.",
+      "cited_paragraph_ids": [
+        "p97",
+        "p102",
+        "p106",
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "Convolutional layers are used in the model to process input sequences.",
+      "cited_paragraph_ids": [
+        "p98",
+        "p102",
+        "p104",
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n5",
+      "relation": "explains",
+      "explanation": "Regularization techniques are used to prevent overfitting in the model.",
+      "cited_paragraph_ids": [
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n6",
+      "relation": "explains",
+      "explanation": "Dropout is used to prevent overfitting in the model.",
+      "cited_paragraph_ids": [
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n7",
+      "relation": "explains",
+      "explanation": "Label smoothing is used to prevent overfitting in the model.",
+      "cited_paragraph_ids": [
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "The transformer model is used to process input sequences.",
+      "cited_paragraph_ids": [
+        "p102",
+        "p106",
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n9",
+      "relation": "explains",
+      "explanation": "Hyperparameter tuning is used to optimize the model's performance.",
+      "cited_paragraph_ids": [
+        "p106",
+        "p108",
+        "p112",
+        "p113",
+        "p114",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n10",
+      "relation": "explains",
+      "explanation": "Beam search is used to generate output sequences.",
+      "cited_paragraph_ids": [
+        "p118",
+        "p119",
+        "p120"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n11",
+      "relation": "explains",
+      "explanation": "Model variations are used to evaluate the importance of different components of the model.",
+      "cited_paragraph_ids": [
+        "p120"
+      ]
+    }
+  ]
+}

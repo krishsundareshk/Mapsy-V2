@@ -1,0 +1,236 @@
+{
+  "section_id": "s8",
+  "title": "Results",
+  "page_range": [
+    8
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Transformer Results",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p114"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Machine Translation",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p121"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "English-to-German",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p122"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "English-to-French",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p123"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Training Cost",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p115"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Model Variations",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p126"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Residual Dropout",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p118"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Label Smoothing",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p119"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Hyperparameters",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p124"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Table 2",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p125"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "State-of-the-Art",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p122"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "BLEU Score",
+      "parent": "n4",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p123"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "The Transformer achieves better results in machine translation tasks.",
+      "cited_paragraph_ids": [
+        "p114"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "The big Transformer model outperforms previous state-of-the-art models in English-to-German translation.",
+      "cited_paragraph_ids": [
+        "p122"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "The big Transformer model achieves a BLEU score of 41.0 in English-to-French translation.",
+      "cited_paragraph_ids": [
+        "p123"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "causes",
+      "explanation": "The big Transformer model's performance in English-to-German translation is due to its architecture.",
+      "cited_paragraph_ids": [
+        "p122"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "causes",
+      "explanation": "The big Transformer model's performance in English-to-French translation is due to its architecture.",
+      "cited_paragraph_ids": [
+        "p123"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n5",
+      "relation": "explains",
+      "explanation": "The Transformer achieves better results at a fraction of the training cost.",
+      "cited_paragraph_ids": [
+        "p115"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n6",
+      "relation": "explains",
+      "explanation": "We varied our base model in different ways to evaluate the importance of different components.",
+      "cited_paragraph_ids": [
+        "p126"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n7",
+      "relation": "explains",
+      "explanation": "We applied dropout to the output of each sub-layer to prevent overfitting.",
+      "cited_paragraph_ids": [
+        "p118"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "We employed label smoothing to improve accuracy and BLEU score.",
+      "cited_paragraph_ids": [
+        "p119"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n9",
+      "relation": "explains",
+      "explanation": "We used beam search with a beam size of 4 and length penalty α = 0.6.",
+      "cited_paragraph_ids": [
+        "p124"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n10",
+      "relation": "explains",
+      "explanation": "Table 2 summarizes our results and compares our translation quality and training costs to other model architectures.",
+      "cited_paragraph_ids": [
+        "p125"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n11",
+      "relation": "is_a",
+      "explanation": "The big Transformer model is a state-of-the-art model in English-to-German translation.",
+      "cited_paragraph_ids": [
+        "p122"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n12",
+      "relation": "is_a",
+      "explanation": "The big Transformer model is a state-of-the-art model in English-to-French translation.",
+      "cited_paragraph_ids": [
+        "p123"
+      ]
+    }
+  ]
+}

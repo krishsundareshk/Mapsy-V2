@@ -1,0 +1,223 @@
+{
+  "section_id": "s2",
+  "title": "Background",
+  "page_range": [
+    2
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Background",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p23"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Recurrent Neural Networks",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p24"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Attention Mechanisms",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p26"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Sequential Computation",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p25"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Parallelization",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p25"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Self-Attention",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p30"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "End-to-End Memory Networks",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p31"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Transformer Architecture",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p27"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Advantages of Self-Attention",
+      "parent": "n6",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p32"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Comparison with Other Models",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p32"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Encoder-Decoder Structure",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Auto-Regressive Decoding",
+      "parent": "n11",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "describes",
+      "explanation": "This section provides background information on recurrent neural networks.",
+      "cited_paragraph_ids": [
+        "p23"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "describes",
+      "explanation": "This section provides background information on attention mechanisms.",
+      "cited_paragraph_ids": [
+        "p23"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "Recurrent neural networks typically factor computation along the symbol positions of the input and output sequences.",
+      "cited_paragraph_ids": [
+        "p24",
+        "p25"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n5",
+      "relation": "explains",
+      "explanation": "Recurrent neural networks preclude parallelization within training examples, which becomes critical at longer sequence lengths.",
+      "cited_paragraph_ids": [
+        "p24",
+        "p25"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n6",
+      "relation": "describes",
+      "explanation": "Self-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence.",
+      "cited_paragraph_ids": [
+        "p26",
+        "p30"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n7",
+      "relation": "describes",
+      "explanation": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-aligned recurrence.",
+      "cited_paragraph_ids": [
+        "p26",
+        "p31"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "relation": "introduces",
+      "explanation": "The Transformer architecture is a new model that relies entirely on self-attention to compute representations of its input and output.",
+      "cited_paragraph_ids": [
+        "p27"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n9",
+      "relation": "explains",
+      "explanation": "Self-attention has been used successfully in a variety of tasks, including reading comprehension and abstractive summarization.",
+      "cited_paragraph_ids": [
+        "p30",
+        "p32"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n10",
+      "relation": "compares",
+      "explanation": "The Transformer architecture has advantages over other models, including the Extended Neural GPU and ByteNet.",
+      "cited_paragraph_ids": [
+        "p32"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n11",
+      "relation": "describes",
+      "explanation": "The encoder-decoder structure is a common architecture used in neural sequence transduction models.",
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "explains",
+      "explanation": "The decoder generates an output sequence one element at a time, using auto-regressive decoding.",
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    }
+  ]
+}

@@ -8,12 +8,15 @@ from pathlib import Path
 from typing import Any
 
 from mapsy.llm import DEFAULT_CTX_LIMIT, DEFAULT_MODEL, detect_sections, generate_section_mindmap
-from mapsy.parser import extract_elements, parse_pdf
+from mapsy.parser import extract_elements, extract_elements_from_markdown, parse_pdf, parse_pdf_markdown
 from mapsy.providers import LLMProvider
 
 
-def config_hash(model: str, max_chars: int) -> str:
-    raw = json.dumps({"pipeline": "per_section_mindmap", "model": model, "max_chars": max_chars}, sort_keys=True)
+def config_hash(model: str, max_chars: int, input_format: str = "json") -> str:
+    raw = json.dumps(
+        {"pipeline": "per_section_mindmap", "model": model, "max_chars": max_chars, "input_format": input_format},
+        sort_keys=True,
+    )
     return hashlib.sha256(raw.encode()).hexdigest()[:12]
 
 
@@ -27,15 +30,25 @@ def run_pipeline(
     num_ctx: int = DEFAULT_CTX_LIMIT,
     seed: int | None = None,
     frozen_sections: list[dict[str, Any]] | None = None,
+    input_format: str = "json",
+    parsed_markdown: str | None = None,
 ) -> dict[str, Any]:
     """Parse PDF -> detect sections/chapters (unless frozen) -> generate one multi-node mind map per section."""
     t_total = time.perf_counter()
-    if parsed_json is None:
-        parsed_json, parse_ms = parse_pdf(pdf_path)
+    if input_format == "markdown":
+        if parsed_markdown is None:
+            parsed_markdown, parse_ms = parse_pdf_markdown(pdf_path)
+        else:
+            parse_ms = parse_ms or 0.0
+        parsed_json = {"format": "markdown", "markdown": parsed_markdown}
+        elements = extract_elements_from_markdown(parsed_markdown)
     else:
-        parse_ms = parse_ms or 0.0
+        if parsed_json is None:
+            parsed_json, parse_ms = parse_pdf(pdf_path)
+        else:
+            parse_ms = parse_ms or 0.0
+        elements = extract_elements(parsed_json)
 
-    elements = extract_elements(parsed_json)
     llm_calls: list[dict[str, Any]] = []
     detect_ms = 0.0
 
@@ -44,7 +57,7 @@ def run_pipeline(
         raw_sections = list(frozen_sections)
     else:
         detected, detect_call = detect_sections(
-            elements, model=model, provider=provider, num_ctx=num_ctx, seed=seed
+            elements, model=model, provider=provider, num_ctx=num_ctx, seed=seed, input_format=input_format
         )
         llm_calls.append(detect_call)
         detect_ms = detect_call["latency_ms"]
@@ -57,7 +70,7 @@ def run_pipeline(
     for idx, sec in enumerate(raw_sections, 1):
         print(f"  [{idx}/{len(raw_sections)}] Generating mind map: {sec.get('title', 'Section')}...", flush=True)
         sec_map, gen_call = generate_section_mindmap(
-            sec, elements, model=model, max_chars=max_chars, provider=provider, num_ctx=num_ctx, seed=seed
+            sec, elements, model=model, max_chars=max_chars, provider=provider, num_ctx=num_ctx, seed=seed, input_format=input_format
         )
         llm_calls.append(gen_call)
         gen_ms_total += gen_call["latency_ms"]
@@ -89,6 +102,7 @@ def run_pipeline(
             "total": round(total_ms, 2),
         },
         "llm_calls": llm_calls,
-        "config_hash": config_hash(model, max_chars),
+        "config_hash": config_hash(model, max_chars, input_format=input_format),
         "model": model,
+        "input_format": input_format,
     }

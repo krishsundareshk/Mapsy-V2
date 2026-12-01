@@ -1,0 +1,154 @@
+{
+  "section_id": "s6",
+  "title": "Conclusion",
+  "page_range": [
+    10,
+    10
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Conclusion",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p179",
+        "p180",
+        "p181",
+        "p182",
+        "p183",
+        "p184"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Transformer",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p180",
+        "p181"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Attention-based model",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p180"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Faster training",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p181"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "State of the art",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p181"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Future research",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p182"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Code availability",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p183"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Acknowledgements",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p184"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "defines",
+      "explanation": "The Transformer is defined as an attention-based model in the conclusion.",
+      "cited_paragraph_ids": [
+        "p180",
+        "p181"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "is_a",
+      "explanation": "The Transformer is an attention-based model that uses multi-headed self-attention.",
+      "cited_paragraph_ids": [
+        "p180"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "enables",
+      "explanation": "The Transformer enables faster training compared to other architectures.",
+      "cited_paragraph_ids": [
+        "p181"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n5",
+      "relation": "leads_to",
+      "explanation": "The Transformer leads to achieving a new state of the art in translation tasks.",
+      "cited_paragraph_ids": [
+        "p181"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n6",
+      "relation": "extends",
+      "explanation": "Future research is discussed in the conclusion, including applying the Transformer to other tasks.",
+      "cited_paragraph_ids": [
+        "p182"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n7",
+      "relation": "uses",
+      "explanation": "Code availability is mentioned in the conclusion.",
+      "cited_paragraph_ids": [
+        "p183"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "relation": "acknowledges",
+      "explanation": "Acknowledgements are provided in the conclusion.",
+      "cited_paragraph_ids": [
+        "p184"
+      ]
+    }
+  ]
+}

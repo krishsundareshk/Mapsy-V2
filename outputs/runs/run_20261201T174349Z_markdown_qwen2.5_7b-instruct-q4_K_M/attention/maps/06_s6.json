@@ -1,0 +1,261 @@
+{
+  "section_id": "s6",
+  "title": "Results",
+  "page_range": [
+    8,
+    10
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Results",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p114",
+        "p115",
+        "p116",
+        "p117",
+        "p118",
+        "p119",
+        "p120",
+        "p121",
+        "p122",
+        "p123",
+        "p124",
+        "p125",
+        "p126",
+        "p127",
+        "p128",
+        "p129",
+        "p130",
+        "p131",
+        "p132",
+        "p133",
+        "p134",
+        "p135",
+        "p136",
+        "p137",
+        "p138",
+        "p139",
+        "p140",
+        "p141",
+        "p142",
+        "p143",
+        "p144",
+        "p145",
+        "p146",
+        "p147",
+        "p148",
+        "p149"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Translation Performance",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p122",
+        "p123"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "BLEU Scores",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p122",
+        "p123"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Training Cost",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p122",
+        "p123"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Model Variations",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p126",
+        "p127",
+        "p128",
+        "p129",
+        "p130"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Constituency Parsing",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p133",
+        "p134",
+        "p135",
+        "p136",
+        "p137",
+        "p138",
+        "p139",
+        "p140",
+        "p141"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Conclusion",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p142",
+        "p143",
+        "p144",
+        "p145",
+        "p146",
+        "p147",
+        "p148",
+        "p149"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "Translation Performance details the results of the Transformer model on various translation tasks.",
+      "cited_paragraph_ids": [
+        "p122",
+        "p123"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n5",
+      "relation": "explains",
+      "explanation": "Model Variations explores different configurations of the Transformer model.",
+      "cited_paragraph_ids": [
+        "p126",
+        "p127",
+        "p128",
+        "p129",
+        "p130"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n6",
+      "relation": "explains",
+      "explanation": "Constituency Parsing evaluates the Transformer model on a parsing task.",
+      "cited_paragraph_ids": [
+        "p133",
+        "p134",
+        "p135",
+        "p136",
+        "p137",
+        "p138",
+        "p139",
+        "p140",
+        "p141"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n7",
+      "relation": "concludes",
+      "explanation": "Conclusion summarizes the findings and future directions of the research.",
+      "cited_paragraph_ids": [
+        "p142",
+        "p143",
+        "p144",
+        "p145",
+        "p146",
+        "p147",
+        "p148",
+        "p149"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "measures",
+      "explanation": "BLEU Scores are used to measure the quality of the translation output.",
+      "cited_paragraph_ids": [
+        "p122",
+        "p123"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "compares",
+      "explanation": "Training Cost is compared to that of other models to highlight the efficiency of the Transformer.",
+      "cited_paragraph_ids": [
+        "p122",
+        "p123"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n3",
+      "relation": "affects",
+      "explanation": "Model Variations can impact the BLEU Scores achieved by the Transformer model.",
+      "cited_paragraph_ids": [
+        "p127",
+        "p128",
+        "p129",
+        "p130"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n4",
+      "relation": "affects",
+      "explanation": "Model Variations can also affect the Training Cost of the Transformer model.",
+      "cited_paragraph_ids": [
+        "p127",
+        "p128",
+        "p129",
+        "p130"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n3",
+      "relation": "evaluates",
+      "explanation": "Constituency Parsing evaluates the performance of the Transformer model on a parsing task.",
+      "cited_paragraph_ids": [
+        "p137",
+        "p138",
+        "p139",
+        "p140",
+        "p141"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n2",
+      "relation": "summarizes",
+      "explanation": "Conclusion summarizes the results of the translation performance.",
+      "cited_paragraph_ids": [
+        "p142",
+        "p143",
+        "p144",
+        "p145",
+        "p146",
+        "p147",
+        "p148",
+        "p149"
+      ]
+    }
+  ]
+}

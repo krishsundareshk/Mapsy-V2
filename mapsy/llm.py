@@ -123,6 +123,37 @@ def _compact_outline_for_detection(elements: list[dict[str, Any]], max_chars: in
     return raw[:max_chars]
 
 
+def _compact_markdown_outline(elements: list[dict[str, Any]], max_chars: int = 12000) -> str:
+    """Build a compact Markdown outline (headings + first snippet per page) for section detection."""
+    lines: list[str] = []
+    seen_pages: set[int] = set()
+    for e in elements:
+        txt = e.get("text", "").strip()
+        if not txt:
+            continue
+        is_heading = "heading" in e["type"] or "title" in e["type"] or (len(txt) < 90 and txt[:1].isdigit())
+        if is_heading or e["page"] not in seen_pages:
+            seen_pages.add(e["page"])
+            lines.append(f"[page {e['page']}] {txt[:200]}")
+    return "\n".join(lines)[:max_chars]
+
+
+def _compact_markdown_section(elements: list[dict[str, Any]], max_chars: int = 12000) -> str:
+    """Serialize section elements as clean Markdown paragraphs prefixed with [pN] citation IDs."""
+    blocks: list[str] = []
+    total = 0
+    for e in elements:
+        txt = e.get("text", "").strip()
+        if not txt:
+            continue
+        block = f"[{e['id']}] (p.{e['page']}) {txt}"
+        if total + len(block) + 2 > max_chars:
+            break
+        blocks.append(block)
+        total += len(block) + 2
+    return "\n\n".join(blocks)
+
+
 def detect_sections(
     elements: list[dict[str, Any]],
     model: str = DEFAULT_MODEL,
@@ -130,14 +161,20 @@ def detect_sections(
     provider: LLMProvider | None = None,
     num_ctx: int = DEFAULT_CTX_LIMIT,
     seed: int | None = None,
+    input_format: str = "json",
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """Run an LLM call to detect proper sections (papers) or chapters (books) across the full PDF."""
-    outline_text = _compact_outline_for_detection(elements)
+    if input_format == "markdown":
+        outline_text = _compact_markdown_outline(elements)
+        user_msg = f"Document outline (Markdown):\n{outline_text}"
+    else:
+        outline_text = _compact_outline_for_detection(elements)
+        user_msg = f"Document outline:\n{outline_text}"
     prov = provider or OllamaProvider(base_url=OLLAMA_URL)
     res = prov.generate(
         [
             {"role": "system", "content": DETECT_SECTIONS_PROMPT},
-            {"role": "user", "content": f"Document outline:\n{outline_text}"},
+            {"role": "user", "content": user_msg},
         ],
         {
             "model": model,
@@ -227,6 +264,7 @@ def generate_section_mindmap(
     provider: LLMProvider | None = None,
     num_ctx: int = DEFAULT_CTX_LIMIT,
     seed: int | None = None,
+    input_format: str = "json",
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """Generate a rich multi-node mind map for a single section/chapter."""
     pr = section.get("page_range")
@@ -239,13 +277,18 @@ def generate_section_mindmap(
     if not sec_elems:
         sec_elems = elements
 
-    payload_text = _compact_input_json(sec_elems, max_chars=max_chars)
     title = str(section.get("title") or "Section")
+    if input_format == "markdown":
+        payload_text = _compact_markdown_section(sec_elems, max_chars=max_chars)
+        user_msg = f"Section title: {title}\nSection Markdown (cite [pN] IDs in cited_paragraph_ids):\n{payload_text}"
+    else:
+        payload_text = _compact_input_json(sec_elems, max_chars=max_chars)
+        user_msg = f"Section title: {title}\nSection JSON:\n{payload_text}"
     prov = provider or OllamaProvider(base_url=OLLAMA_URL)
     res = prov.generate(
         [
             {"role": "system", "content": SECTION_MINDMAP_PROMPT},
-            {"role": "user", "content": f"Section title: {title}\nSection JSON:\n{payload_text}"},
+            {"role": "user", "content": user_msg},
         ],
         {
             "model": model,

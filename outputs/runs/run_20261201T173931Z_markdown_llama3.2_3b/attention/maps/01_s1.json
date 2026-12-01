@@ -1,0 +1,232 @@
+{
+  "section_id": "s1",
+  "title": "Introduction",
+  "page_range": [
+    1,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Introduction",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p23",
+        "p24"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Background",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p29",
+        "p30"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Motivation",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Transformer Architecture",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Encoder-Decoder Structure",
+      "parent": "n4",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p34",
+        "p35"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Auto-Regressive Model",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p35",
+        "p36"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Self-Attention Mechanism",
+      "parent": "n5",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p30",
+        "p31"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Multi-Head Attention",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p36",
+        "p37"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Attention Mechanism",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p30",
+        "p31"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Comparison to Other Models",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p32",
+        "p33"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Transformer's Advantages",
+      "parent": "n10",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Experimental Results",
+      "parent": "n11",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p35",
+        "p36"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "The background of the Transformer model is explained in this section.",
+      "cited_paragraph_ids": [
+        "p23",
+        "p24"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "explains",
+      "explanation": "The motivation behind the Transformer model is explained in this section.",
+      "cited_paragraph_ids": [
+        "p29",
+        "p30"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "The Transformer architecture is explained in this section.",
+      "cited_paragraph_ids": [
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n5",
+      "relation": "explains",
+      "explanation": "The encoder-decoder structure of the Transformer model is explained in this section.",
+      "cited_paragraph_ids": [
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n6",
+      "relation": "explains",
+      "explanation": "The auto-regressive model used in the Transformer is explained in this section.",
+      "cited_paragraph_ids": [
+        "p34",
+        "p35"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n7",
+      "relation": "explains",
+      "explanation": "The self-attention mechanism used in the Transformer is explained in this section.",
+      "cited_paragraph_ids": [
+        "p30",
+        "p31"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "The multi-head attention mechanism used in the Transformer is explained in this section.",
+      "cited_paragraph_ids": [
+        "p36",
+        "p37"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n9",
+      "relation": "explains",
+      "explanation": "The attention mechanism used in the Transformer is explained in this section.",
+      "cited_paragraph_ids": [
+        "p30",
+        "p31"
+      ]
+    },
+    {
+      "source": "n10",
+      "target": "n11",
+      "relation": "explains",
+      "explanation": "The advantages of the Transformer model are explained in this section.",
+      "cited_paragraph_ids": [
+        "p32",
+        "p33"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "explains",
+      "explanation": "The experimental results of the Transformer model are explained in this section.",
+      "cited_paragraph_ids": [
+        "p35",
+        "p36"
+      ]
+    }
+  ]
+}

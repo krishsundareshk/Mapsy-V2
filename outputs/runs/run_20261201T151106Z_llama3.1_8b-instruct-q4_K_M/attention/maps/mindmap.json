@@ -1,0 +1,1606 @@
+{
+  "title": "Attention Is All You Need",
+  "doc_type": "paper",
+  "sections": [
+    {
+      "section_id": "s1",
+      "title": "Introduction",
+      "page_range": [
+        2
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Introduction",
+          "parent": null,
+          "depth": 0,
+          "cited_paragraph_ids": [
+            "p23"
+          ]
+        },
+        {
+          "id": "n2",
+          "label": "Recurrent Neural Networks",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p24"
+          ]
+        },
+        {
+          "id": "n3",
+          "label": "Attention Mechanisms",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p26"
+          ]
+        },
+        {
+          "id": "n4",
+          "label": "Sequential Computation",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p25"
+          ]
+        },
+        {
+          "id": "n5",
+          "label": "Parallelization",
+          "parent": "n4",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p25"
+          ]
+        },
+        {
+          "id": "n6",
+          "label": "Self-Attention",
+          "parent": "n3",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p30"
+          ]
+        },
+        {
+          "id": "n7",
+          "label": "Transformer Model",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p27"
+          ]
+        },
+        {
+          "id": "n8",
+          "label": "Encoder-Decoder Architecture",
+          "parent": "n7",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p34"
+          ]
+        },
+        {
+          "id": "n9",
+          "label": "Model Advantages",
+          "parent": "n7",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p32"
+          ]
+        },
+        {
+          "id": "n10",
+          "label": "Background Models",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p28"
+          ]
+        },
+        {
+          "id": "n11",
+          "label": "Convolutional Neural Networks",
+          "parent": "n10",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p29"
+          ]
+        },
+        {
+          "id": "n12",
+          "label": "End-to-End Memory Networks",
+          "parent": "n10",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p31"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "n1",
+          "target": "n2",
+          "relation": "describes",
+          "explanation": "The introduction discusses the current state of recurrent neural networks in sequence modeling and transduction problems.",
+          "cited_paragraph_ids": [
+            "p23",
+            "p24"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n3",
+          "relation": "describes",
+          "explanation": "The introduction also discusses the role of attention mechanisms in sequence modeling and transduction models.",
+          "cited_paragraph_ids": [
+            "p23",
+            "p26"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n4",
+          "relation": "explains",
+          "explanation": "Recurrent neural networks typically factor computation along the symbol positions of the input and output sequences.",
+          "cited_paragraph_ids": [
+            "p24",
+            "p25"
+          ]
+        },
+        {
+          "source": "n3",
+          "target": "n6",
+          "relation": "describes",
+          "explanation": "Attention mechanisms, including self-attention, are used to model dependencies between input and output sequences.",
+          "cited_paragraph_ids": [
+            "p26",
+            "p30"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n7",
+          "relation": "proposes",
+          "explanation": "The introduction proposes a new model architecture, the Transformer, which relies entirely on self-attention.",
+          "cited_paragraph_ids": [
+            "p23",
+            "p27"
+          ]
+        },
+        {
+          "source": "n7",
+          "target": "n8",
+          "relation": "describes",
+          "explanation": "The Transformer model has an encoder-decoder structure, similar to other competitive neural sequence transduction models.",
+          "cited_paragraph_ids": [
+            "p34"
+          ]
+        },
+        {
+          "source": "n7",
+          "target": "n9",
+          "relation": "motivates",
+          "explanation": "The Transformer model has several advantages over other models, including improved parallelization and model performance.",
+          "cited_paragraph_ids": [
+            "p32"
+          ]
+        },
+        {
+          "source": "n10",
+          "target": "n11",
+          "relation": "describes",
+          "explanation": "The background models discussed include convolutional neural networks, which are used in models such as the Extended Neural GPU and ByteNet.",
+          "cited_paragraph_ids": [
+            "p28",
+            "p29"
+          ]
+        },
+        {
+          "source": "n10",
+          "target": "n12",
+          "relation": "describes",
+          "explanation": "The background models also include end-to-end memory networks, which are based on a recurrent attention mechanism.",
+          "cited_paragraph_ids": [
+            "p31"
+          ]
+        },
+        {
+          "source": "n4",
+          "target": "n5",
+          "relation": "explains",
+          "explanation": "Sequential computation precludes parallelization within training examples, which becomes critical at longer sequence lengths.",
+          "cited_paragraph_ids": [
+            "p25"
+          ]
+        },
+        {
+          "source": "n6",
+          "target": "n7",
+          "relation": "used_in",
+          "explanation": "Self-attention is used in the Transformer model to compute representations of the input and output sequences.",
+          "cited_paragraph_ids": [
+            "p27",
+            "p30"
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": "s2",
+      "title": "Background",
+      "page_range": [
+        2
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Background",
+          "parent": null,
+          "depth": 0,
+          "cited_paragraph_ids": [
+            "p23"
+          ]
+        },
+        {
+          "id": "n2",
+          "label": "Recurrent Neural Networks",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p24"
+          ]
+        },
+        {
+          "id": "n3",
+          "label": "Attention Mechanisms",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p26"
+          ]
+        },
+        {
+          "id": "n4",
+          "label": "Sequential Computation",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p25"
+          ]
+        },
+        {
+          "id": "n5",
+          "label": "Parallelization",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p25"
+          ]
+        },
+        {
+          "id": "n6",
+          "label": "Self-Attention",
+          "parent": "n3",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p30"
+          ]
+        },
+        {
+          "id": "n7",
+          "label": "End-to-End Memory Networks",
+          "parent": "n3",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p31"
+          ]
+        },
+        {
+          "id": "n8",
+          "label": "Transformer Architecture",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p27"
+          ]
+        },
+        {
+          "id": "n9",
+          "label": "Advantages of Self-Attention",
+          "parent": "n6",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p32"
+          ]
+        },
+        {
+          "id": "n10",
+          "label": "Comparison with Other Models",
+          "parent": "n8",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p32"
+          ]
+        },
+        {
+          "id": "n11",
+          "label": "Encoder-Decoder Structure",
+          "parent": "n8",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p34"
+          ]
+        },
+        {
+          "id": "n12",
+          "label": "Auto-Regressive Decoding",
+          "parent": "n11",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p34"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "n1",
+          "target": "n2",
+          "relation": "describes",
+          "explanation": "This section provides background information on recurrent neural networks.",
+          "cited_paragraph_ids": [
+            "p23"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n3",
+          "relation": "describes",
+          "explanation": "This section provides background information on attention mechanisms.",
+          "cited_paragraph_ids": [
+            "p23"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n4",
+          "relation": "explains",
+          "explanation": "Recurrent neural networks typically factor computation along the symbol positions of the input and output sequences.",
+          "cited_paragraph_ids": [
+            "p24",
+            "p25"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n5",
+          "relation": "explains",
+          "explanation": "Recurrent neural networks preclude parallelization within training examples, which becomes critical at longer sequence lengths.",
+          "cited_paragraph_ids": [
+            "p24",
+            "p25"
+          ]
+        },
+        {
+          "source": "n3",
+          "target": "n6",
+          "relation": "describes",
+          "explanation": "Self-attention is an attention mechanism relating different positions of a single sequence in order to compute a representation of the sequence.",
+          "cited_paragraph_ids": [
+            "p26",
+            "p30"
+          ]
+        },
+        {
+          "source": "n3",
+          "target": "n7",
+          "relation": "describes",
+          "explanation": "End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-aligned recurrence.",
+          "cited_paragraph_ids": [
+            "p26",
+            "p31"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n8",
+          "relation": "introduces",
+          "explanation": "The Transformer architecture is a new model that relies entirely on self-attention to compute representations of its input and output.",
+          "cited_paragraph_ids": [
+            "p27"
+          ]
+        },
+        {
+          "source": "n6",
+          "target": "n9",
+          "relation": "explains",
+          "explanation": "Self-attention has been used successfully in a variety of tasks, including reading comprehension and abstractive summarization.",
+          "cited_paragraph_ids": [
+            "p30",
+            "p32"
+          ]
+        },
+        {
+          "source": "n8",
+          "target": "n10",
+          "relation": "compares",
+          "explanation": "The Transformer architecture has advantages over other models, including the Extended Neural GPU and ByteNet.",
+          "cited_paragraph_ids": [
+            "p32"
+          ]
+        },
+        {
+          "source": "n8",
+          "target": "n11",
+          "relation": "describes",
+          "explanation": "The encoder-decoder structure is a common architecture used in neural sequence transduction models.",
+          "cited_paragraph_ids": [
+            "p34"
+          ]
+        },
+        {
+          "source": "n11",
+          "target": "n12",
+          "relation": "explains",
+          "explanation": "The decoder generates an output sequence one element at a time, using auto-regressive decoding.",
+          "cited_paragraph_ids": [
+            "p34"
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": "s3",
+      "title": "Model Architecture",
+      "page_range": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Model Architecture",
+          "parent": null,
+          "depth": 0,
+          "cited_paragraph_ids": [
+            "p36"
+          ]
+        },
+        {
+          "id": "n2",
+          "label": "Encoder and Decoder",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p37"
+          ]
+        },
+        {
+          "id": "n3",
+          "label": "Encoder Layers",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p39"
+          ]
+        },
+        {
+          "id": "n4",
+          "label": "Decoder Layers",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p40"
+          ]
+        },
+        {
+          "id": "n5",
+          "label": "Self-Attention Mechanism",
+          "parent": "n3",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p39"
+          ]
+        },
+        {
+          "id": "n6",
+          "label": "Positionwise Feed-Forward Network",
+          "parent": "n3",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p39"
+          ]
+        },
+        {
+          "id": "n7",
+          "label": "Multi-Head Attention",
+          "parent": "n4",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p61"
+          ]
+        },
+        {
+          "id": "n8",
+          "label": "Attention Function",
+          "parent": "n7",
+          "depth": 4,
+          "cited_paragraph_ids": [
+            "p48"
+          ]
+        },
+        {
+          "id": "n9",
+          "label": "Scaled Dot-Product Attention",
+          "parent": "n8",
+          "depth": 5,
+          "cited_paragraph_ids": [
+            "p48"
+          ]
+        },
+        {
+          "id": "n10",
+          "label": "Additive Attention",
+          "parent": "n8",
+          "depth": 5,
+          "cited_paragraph_ids": [
+            "p53"
+          ]
+        },
+        {
+          "id": "n11",
+          "label": "Dot-Product Attention",
+          "parent": "n8",
+          "depth": 5,
+          "cited_paragraph_ids": [
+            "p53"
+          ]
+        },
+        {
+          "id": "n12",
+          "label": "Masking",
+          "parent": "n4",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p40"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "n1",
+          "target": "n2",
+          "relation": "explains",
+          "explanation": "The Transformer model architecture is composed of an encoder and decoder stack.",
+          "cited_paragraph_ids": [
+            "p36",
+            "p37"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n3",
+          "relation": "part_of",
+          "explanation": "The encoder and decoder are composed of identical layers.",
+          "cited_paragraph_ids": [
+            "p37",
+            "p39"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n4",
+          "relation": "part_of",
+          "explanation": "The decoder is also composed of a stack of identical layers.",
+          "cited_paragraph_ids": [
+            "p37",
+            "p40"
+          ]
+        },
+        {
+          "source": "n3",
+          "target": "n5",
+          "relation": "is_a",
+          "explanation": "Each encoder layer has a self-attention mechanism.",
+          "cited_paragraph_ids": [
+            "p39"
+          ]
+        },
+        {
+          "source": "n3",
+          "target": "n6",
+          "relation": "is_a",
+          "explanation": "Each encoder layer has a positionwise feed-forward network.",
+          "cited_paragraph_ids": [
+            "p39"
+          ]
+        },
+        {
+          "source": "n4",
+          "target": "n7",
+          "relation": "is_a",
+          "explanation": "The decoder layers have a multi-head attention mechanism.",
+          "cited_paragraph_ids": [
+            "p40",
+            "p61"
+          ]
+        },
+        {
+          "source": "n7",
+          "target": "n8",
+          "relation": "explains",
+          "explanation": "Multi-head attention is a type of attention function.",
+          "cited_paragraph_ids": [
+            "p61",
+            "p48"
+          ]
+        },
+        {
+          "source": "n8",
+          "target": "n9",
+          "relation": "is_a",
+          "explanation": "Scaled dot-product attention is a type of attention function.",
+          "cited_paragraph_ids": [
+            "p48"
+          ]
+        },
+        {
+          "source": "n8",
+          "target": "n10",
+          "relation": "contrasts_with",
+          "explanation": "Additive attention is a different type of attention function.",
+          "cited_paragraph_ids": [
+            "p53"
+          ]
+        },
+        {
+          "source": "n8",
+          "target": "n11",
+          "relation": "contrasts_with",
+          "explanation": "Dot-product attention is a different type of attention function.",
+          "cited_paragraph_ids": [
+            "p53"
+          ]
+        },
+        {
+          "source": "n4",
+          "target": "n12",
+          "relation": "uses",
+          "explanation": "The decoder layers use masking to prevent positions from attending to subsequent positions.",
+          "cited_paragraph_ids": [
+            "p40"
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": "s4",
+      "title": "Why Self-Attention",
+      "page_range": [
+        6
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Why Self-Attention",
+          "parent": null,
+          "depth": 0,
+          "cited_paragraph_ids": [
+            "p93"
+          ]
+        },
+        {
+          "id": "n2",
+          "label": "Computational Complexity",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p94"
+          ]
+        },
+        {
+          "id": "n3",
+          "label": "Parallelization",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p94"
+          ]
+        },
+        {
+          "id": "n4",
+          "label": "Path Length",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p95"
+          ]
+        },
+        {
+          "id": "n5",
+          "label": "Self-Attention",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p96"
+          ]
+        },
+        {
+          "id": "n6",
+          "label": "Recurrent Layers",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p96"
+          ]
+        },
+        {
+          "id": "n7",
+          "label": "Convolutional Layers",
+          "parent": "n3",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p81"
+          ]
+        },
+        {
+          "id": "n8",
+          "label": "Self-Attention (restricted)",
+          "parent": "n4",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p81"
+          ]
+        },
+        {
+          "id": "n9",
+          "label": "Positional Encoding",
+          "parent": "n5",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p83"
+          ]
+        },
+        {
+          "id": "n10",
+          "label": "Sine and Cosine Functions",
+          "parent": "n9",
+          "depth": 4,
+          "cited_paragraph_ids": [
+            "p85"
+          ]
+        },
+        {
+          "id": "n11",
+          "label": "Learned Positional Embeddings",
+          "parent": "n9",
+          "depth": 4,
+          "cited_paragraph_ids": [
+            "p91"
+          ]
+        },
+        {
+          "id": "n12",
+          "label": "Extrapolation",
+          "parent": "n11",
+          "depth": 5,
+          "cited_paragraph_ids": [
+            "p91"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "n1",
+          "target": "n2",
+          "relation": "explains",
+          "explanation": "The section compares various aspects of self-attention layers to recurrent and convolutional layers.",
+          "cited_paragraph_ids": [
+            "p93"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n3",
+          "relation": "explains",
+          "explanation": "The section compares various aspects of self-attention layers to recurrent and convolutional layers.",
+          "cited_paragraph_ids": [
+            "p93"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n4",
+          "relation": "explains",
+          "explanation": "The section compares various aspects of self-attention layers to recurrent and convolutional layers.",
+          "cited_paragraph_ids": [
+            "p93"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n5",
+          "relation": "explains",
+          "explanation": "Self-attention layers have lower computational complexity than recurrent layers.",
+          "cited_paragraph_ids": [
+            "p96"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n6",
+          "relation": "contrasts_with",
+          "explanation": "Self-attention layers have lower computational complexity than recurrent layers.",
+          "cited_paragraph_ids": [
+            "p96"
+          ]
+        },
+        {
+          "source": "n3",
+          "target": "n7",
+          "relation": "uses",
+          "explanation": "Self-attention layers have lower computational complexity than convolutional layers.",
+          "cited_paragraph_ids": [
+            "p81"
+          ]
+        },
+        {
+          "source": "n4",
+          "target": "n8",
+          "relation": "explains",
+          "explanation": "Self-attention layers have shorter path length than recurrent layers.",
+          "cited_paragraph_ids": [
+            "p81"
+          ]
+        },
+        {
+          "source": "n5",
+          "target": "n9",
+          "relation": "defines",
+          "explanation": "Positional encoding is used to inject information about the relative or absolute position of tokens in the sequence.",
+          "cited_paragraph_ids": [
+            "p83"
+          ]
+        },
+        {
+          "source": "n9",
+          "target": "n10",
+          "relation": "uses",
+          "explanation": "Sine and cosine functions are used to create positional encodings.",
+          "cited_paragraph_ids": [
+            "p85"
+          ]
+        },
+        {
+          "source": "n9",
+          "target": "n11",
+          "relation": "uses",
+          "explanation": "Learned positional embeddings are used to create positional encodings.",
+          "cited_paragraph_ids": [
+            "p91"
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": "s5",
+      "title": "Training",
+      "page_range": [
+        7
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Training",
+          "parent": null,
+          "depth": 0,
+          "cited_paragraph_ids": [
+            "p97"
+          ]
+        },
+        {
+          "id": "n2",
+          "label": "Computational Performance",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p97"
+          ]
+        },
+        {
+          "id": "n3",
+          "label": "Self-Attention",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p97"
+          ]
+        },
+        {
+          "id": "n4",
+          "label": "Convolutional Layers",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p98"
+          ]
+        },
+        {
+          "id": "n5",
+          "label": "Separable Convolutions",
+          "parent": "n4",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p98"
+          ]
+        },
+        {
+          "id": "n6",
+          "label": "Attention Distributions",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p99"
+          ]
+        },
+        {
+          "id": "n7",
+          "label": "Training Data",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p101"
+          ]
+        },
+        {
+          "id": "n8",
+          "label": "Hardware and Schedule",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p103"
+          ]
+        },
+        {
+          "id": "n9",
+          "label": "Optimizer",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p105"
+          ]
+        },
+        {
+          "id": "n10",
+          "label": "Learning Rate",
+          "parent": "n9",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p105"
+          ]
+        },
+        {
+          "id": "n11",
+          "label": "Regularization",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p108"
+          ]
+        },
+        {
+          "id": "n12",
+          "label": "Types of Regularization",
+          "parent": "n11",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p108"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "n1",
+          "target": "n2",
+          "relation": "explains",
+          "explanation": "Training involves improving computational performance, which is a key aspect of the training process.",
+          "cited_paragraph_ids": [
+            "p97"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n3",
+          "relation": "explains",
+          "explanation": "Self-attention is a mechanism used to improve computational performance in training.",
+          "cited_paragraph_ids": [
+            "p97"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n6",
+          "relation": "explains",
+          "explanation": "Attention distributions are an important aspect of training, providing insights into the model's behavior.",
+          "cited_paragraph_ids": [
+            "p99"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n3",
+          "relation": "uses",
+          "explanation": "Self-attention is used to improve computational performance, which is a key aspect of training.",
+          "cited_paragraph_ids": [
+            "p97"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n4",
+          "relation": "contrasts_with",
+          "explanation": "Convolutional layers are in contrast to self-attention, which is used to improve computational performance.",
+          "cited_paragraph_ids": [
+            "p98"
+          ]
+        },
+        {
+          "source": "n4",
+          "target": "n5",
+          "relation": "extends",
+          "explanation": "Separable convolutions extend the capabilities of convolutional layers, reducing complexity.",
+          "cited_paragraph_ids": [
+            "p98"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n7",
+          "relation": "explains",
+          "explanation": "Training involves using large datasets, such as the WMT 2014 English-German dataset.",
+          "cited_paragraph_ids": [
+            "p101"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n8",
+          "relation": "explains",
+          "explanation": "Training involves using hardware and scheduling techniques, such as training on multiple GPUs.",
+          "cited_paragraph_ids": [
+            "p103"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n9",
+          "relation": "explains",
+          "explanation": "Training involves using optimizers, such as the Adam optimizer.",
+          "cited_paragraph_ids": [
+            "p105"
+          ]
+        },
+        {
+          "source": "n9",
+          "target": "n10",
+          "relation": "defines",
+          "explanation": "The learning rate is defined by the formula lrate = d−model0.5 · min(step_num−0.5,step_num · warmup_steps−1.5).",
+          "cited_paragraph_ids": [
+            "p105"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n11",
+          "relation": "explains",
+          "explanation": "Training involves using regularization techniques, such as dropout and weight decay.",
+          "cited_paragraph_ids": [
+            "p108"
+          ]
+        },
+        {
+          "source": "n11",
+          "target": "n12",
+          "relation": "explains",
+          "explanation": "Regularization involves using three types of regularization: dropout, weight decay, and label smoothing.",
+          "cited_paragraph_ids": [
+            "p108"
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": "s6",
+      "title": "Results",
+      "page_range": [
+        8
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Results",
+          "parent": null,
+          "depth": 0,
+          "cited_paragraph_ids": [
+            "p114"
+          ]
+        },
+        {
+          "id": "n2",
+          "label": "Machine Translation",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p116"
+          ]
+        },
+        {
+          "id": "n3",
+          "label": "English-to-German",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p116"
+          ]
+        },
+        {
+          "id": "n4",
+          "label": "English-to-French",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p117"
+          ]
+        },
+        {
+          "id": "n5",
+          "label": "Base Model",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p118"
+          ]
+        },
+        {
+          "id": "n6",
+          "label": "Big Model",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p118"
+          ]
+        },
+        {
+          "id": "n7",
+          "label": "Training Cost",
+          "parent": "n3",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p109"
+          ]
+        },
+        {
+          "id": "n8",
+          "label": "Residual Dropout",
+          "parent": "n6",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p112"
+          ]
+        },
+        {
+          "id": "n9",
+          "label": "Label Smoothing",
+          "parent": "n6",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p113"
+          ]
+        },
+        {
+          "id": "n10",
+          "label": "Hyperparameters",
+          "parent": "n5",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p118"
+          ]
+        },
+        {
+          "id": "n11",
+          "label": "Model Variations",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p120"
+          ]
+        },
+        {
+          "id": "n12",
+          "label": "Evaluation",
+          "parent": "n11",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p120"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "n1",
+          "target": "n2",
+          "relation": "explains",
+          "explanation": "Results section describes the performance of the models on various tasks.",
+          "cited_paragraph_ids": [
+            "p114"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n5",
+          "relation": "uses",
+          "explanation": "Base model is used to evaluate the performance on various tasks.",
+          "cited_paragraph_ids": [
+            "p118"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n6",
+          "relation": "uses",
+          "explanation": "Big model is used to evaluate the performance on various tasks.",
+          "cited_paragraph_ids": [
+            "p118"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n3",
+          "relation": "explains",
+          "explanation": "Machine translation task is explained in detail for English-to-German translation.",
+          "cited_paragraph_ids": [
+            "p116"
+          ]
+        },
+        {
+          "source": "n2",
+          "target": "n4",
+          "relation": "explains",
+          "explanation": "Machine translation task is explained in detail for English-to-French translation.",
+          "cited_paragraph_ids": [
+            "p117"
+          ]
+        },
+        {
+          "source": "n3",
+          "target": "n7",
+          "relation": "causes",
+          "explanation": "English-to-German translation task causes a significant increase in training cost.",
+          "cited_paragraph_ids": [
+            "p109"
+          ]
+        },
+        {
+          "source": "n6",
+          "target": "n8",
+          "relation": "uses",
+          "explanation": "Big model uses residual dropout to improve performance.",
+          "cited_paragraph_ids": [
+            "p112"
+          ]
+        },
+        {
+          "source": "n6",
+          "target": "n9",
+          "relation": "uses",
+          "explanation": "Big model uses label smoothing to improve performance.",
+          "cited_paragraph_ids": [
+            "p113"
+          ]
+        },
+        {
+          "source": "n5",
+          "target": "n10",
+          "relation": "uses",
+          "explanation": "Base model uses hyperparameters to improve performance.",
+          "cited_paragraph_ids": [
+            "p118"
+          ]
+        },
+        {
+          "source": "n11",
+          "target": "n12",
+          "relation": "explains",
+          "explanation": "Model variations are explained in detail for evaluation.",
+          "cited_paragraph_ids": [
+            "p120"
+          ]
+        }
+      ]
+    },
+    {
+      "section_id": "s7",
+      "title": "Conclusion",
+      "page_range": [
+        10
+      ],
+      "nodes": [
+        {
+          "id": "n1",
+          "label": "Transformer",
+          "parent": null,
+          "depth": 0,
+          "cited_paragraph_ids": [
+            "p180"
+          ]
+        },
+        {
+          "id": "n2",
+          "label": "Attention Mechanism",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p180"
+          ]
+        },
+        {
+          "id": "n3",
+          "label": "Multi-Head Attention",
+          "parent": "n2",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p180"
+          ]
+        },
+        {
+          "id": "n4",
+          "label": "Sequence Transduction",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p180"
+          ]
+        },
+        {
+          "id": "n5",
+          "label": "Encoder-Decoder Architecture",
+          "parent": "n4",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p180"
+          ]
+        },
+        {
+          "id": "n6",
+          "label": "Recurrent Layers",
+          "parent": "n4",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p178"
+          ]
+        },
+        {
+          "id": "n7",
+          "label": "RNN Sequence-to-Sequence Models",
+          "parent": "n6",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p178"
+          ]
+        },
+        {
+          "id": "n8",
+          "label": "BerkeleyParser",
+          "parent": "n6",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p178"
+          ]
+        },
+        {
+          "id": "n9",
+          "label": "State-of-the-Art",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p181"
+          ]
+        },
+        {
+          "id": "n10",
+          "label": "WMT 2014 English-to-German",
+          "parent": "n9",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p181"
+          ]
+        },
+        {
+          "id": "n11",
+          "label": "WMT 2014 English-to-French",
+          "parent": "n9",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p181"
+          ]
+        },
+        {
+          "id": "n12",
+          "label": "Future Research",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p182"
+          ]
+        },
+        {
+          "id": "n13",
+          "label": "Attention-Based Models",
+          "parent": "n12",
+          "depth": 2,
+          "cited_paragraph_ids": [
+            "p182"
+          ]
+        },
+        {
+          "id": "n14",
+          "label": "Local Attention Mechanisms",
+          "parent": "n13",
+          "depth": 3,
+          "cited_paragraph_ids": [
+            "p182"
+          ]
+        },
+        {
+          "id": "n15",
+          "label": "Code Availability",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p183"
+          ]
+        },
+        {
+          "id": "n16",
+          "label": "Acknowledgements",
+          "parent": "n1",
+          "depth": 1,
+          "cited_paragraph_ids": [
+            "p184"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "source": "n1",
+          "target": "n2",
+          "relation": "uses",
+          "explanation": "The Transformer uses the attention mechanism to replace recurrent layers.",
+          "cited_paragraph_ids": [
+            "p180"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n4",
+          "relation": "explains",
+          "explanation": "The Transformer is a sequence transduction model that explains the encoder-decoder architecture.",
+          "cited_paragraph_ids": [
+            "p180"
+          ]
+        },
+        {
+          "source": "n4",
+          "target": "n5",
+          "relation": "part_of",
+          "explanation": "The sequence transduction model is part of the encoder-decoder architecture.",
+          "cited_paragraph_ids": [
+            "p180"
+          ]
+        },
+        {
+          "source": "n4",
+          "target": "n6",
+          "relation": "contrasts_with",
+          "explanation": "The sequence transduction model contrasts with RNN sequence-to-sequence models.",
+          "cited_paragraph_ids": [
+            "p178"
+          ]
+        },
+        {
+          "source": "n6",
+          "target": "n7",
+          "relation": "example_of",
+          "explanation": "RNN sequence-to-sequence models are an example of RNNs used in sequence-to-sequence tasks.",
+          "cited_paragraph_ids": [
+            "p178"
+          ]
+        },
+        {
+          "source": "n6",
+          "target": "n8",
+          "relation": "example_of",
+          "explanation": "BerkeleyParser is an example of a parser used in sequence-to-sequence tasks.",
+          "cited_paragraph_ids": [
+            "p178"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n9",
+          "relation": "leads_to",
+          "explanation": "The Transformer leads to state-of-the-art results in translation tasks.",
+          "cited_paragraph_ids": [
+            "p181"
+          ]
+        },
+        {
+          "source": "n9",
+          "target": "n10",
+          "relation": "example_of",
+          "explanation": "WMT 2014 English-to-German is an example of a translation task where the Transformer achieves state-of-the-art results.",
+          "cited_paragraph_ids": [
+            "p181"
+          ]
+        },
+        {
+          "source": "n9",
+          "target": "n11",
+          "relation": "example_of",
+          "explanation": "WMT 2014 English-to-French is an example of a translation task where the Transformer achieves state-of-the-art results.",
+          "cited_paragraph_ids": [
+            "p181"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n12",
+          "relation": "extends",
+          "explanation": "The Transformer extends to other tasks and modalities.",
+          "cited_paragraph_ids": [
+            "p182"
+          ]
+        },
+        {
+          "source": "n12",
+          "target": "n13",
+          "relation": "example_of",
+          "explanation": "Attention-based models are an example of how the Transformer can be extended to other tasks.",
+          "cited_paragraph_ids": [
+            "p182"
+          ]
+        },
+        {
+          "source": "n13",
+          "target": "n14",
+          "relation": "example_of",
+          "explanation": "Local attention mechanisms are an example of how the Transformer can be extended to handle large inputs and outputs.",
+          "cited_paragraph_ids": [
+            "p182"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n15",
+          "relation": "uses",
+          "explanation": "The Transformer uses code available at https://github.com/tensorflow/tensor2tensor.",
+          "cited_paragraph_ids": [
+            "p183"
+          ]
+        },
+        {
+          "source": "n1",
+          "target": "n16",
+          "relation": "acknowledges",
+          "explanation": "The Transformer acknowledges the contributions of Nal Kalchbrenner and Stephan Gouws.",
+          "cited_paragraph_ids": [
+            "p184"
+          ]
+        }
+      ]
+    }
+  ]
+}

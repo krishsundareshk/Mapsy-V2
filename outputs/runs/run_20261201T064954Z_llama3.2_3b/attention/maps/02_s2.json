@@ -1,0 +1,443 @@
+{
+  "section_id": "s2",
+  "title": "Background",
+  "page_range": [
+    2,
+    3
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Background",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p23",
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34",
+        "p36",
+        "p37",
+        "p38",
+        "p39",
+        "p40",
+        "p41",
+        "p42"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Recurrent Neural Networks",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Long Short-Term Memory (LSTM) Networks",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Gated Recurrent Units (GRU) Networks",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Attention Mechanisms",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p26",
+        "p27",
+        "p28",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Self-Attention Mechanism",
+      "parent": "n5",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Transformer Architecture",
+      "parent": "n5",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p27",
+        "p28",
+        "p32"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Encoder-Decoder Structure",
+      "parent": "n7",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p34",
+        "p37",
+        "p38",
+        "p39",
+        "p40",
+        "p41",
+        "p42"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Multi-Head Attention",
+      "parent": "n8",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p41"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Residual Connections",
+      "parent": "n8",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p41"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Layer Normalization",
+      "parent": "n8",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p41"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Point-Wise Fully Connected Layers",
+      "parent": "n8",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p37",
+        "p38",
+        "p39",
+        "p40",
+        "p41",
+        "p42"
+      ]
+    },
+    {
+      "id": "n13",
+      "label": "Convolutional Neural Networks",
+      "parent": "n9",
+      "depth": 5,
+      "cited_paragraph_ids": [
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n14",
+      "label": "Extended Neural GPU",
+      "parent": "n13",
+      "depth": 6,
+      "cited_paragraph_ids": [
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n15",
+      "label": "ByteNet",
+      "parent": "n13",
+      "depth": 6,
+      "cited_paragraph_ids": [
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n16",
+      "label": "ConvS2S",
+      "parent": "n13",
+      "depth": 6,
+      "cited_paragraph_ids": [
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n17",
+      "label": "Self-Attention in End-to-End Memory Networks",
+      "parent": "n13",
+      "depth": 6,
+      "cited_paragraph_ids": [
+        "p31",
+        "p32"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "Recurrent neural networks are a class of neural networks that use recurrent connections to maintain hidden state over time.",
+      "cited_paragraph_ids": [
+        "p23",
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34",
+        "p36",
+        "p37",
+        "p38",
+        "p39",
+        "p40",
+        "p41",
+        "p42"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "is_a",
+      "explanation": "Long short-term memory networks are a type of recurrent neural network.",
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "is_a",
+      "explanation": "Gated recurrent units networks are a type of recurrent neural network.",
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n5",
+      "relation": "uses",
+      "explanation": "Attention mechanisms are used in conjunction with recurrent neural networks.",
+      "cited_paragraph_ids": [
+        "p26",
+        "p27",
+        "p28",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n6",
+      "relation": "is_a",
+      "explanation": "Self-attention mechanisms are a type of attention mechanism.",
+      "cited_paragraph_ids": [
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n5",
+      "target": "n7",
+      "relation": "is_a",
+      "explanation": "The Transformer architecture is a type of self-attention mechanism.",
+      "cited_paragraph_ids": [
+        "p27",
+        "p28",
+        "p32"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n8",
+      "relation": "uses",
+      "explanation": "The Transformer architecture uses an encoder-decoder structure.",
+      "cited_paragraph_ids": [
+        "p34",
+        "p37",
+        "p38",
+        "p39",
+        "p40",
+        "p41",
+        "p42"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n9",
+      "relation": "uses",
+      "explanation": "The Transformer architecture uses multi-head attention.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p41"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n10",
+      "relation": "uses",
+      "explanation": "The Transformer architecture uses residual connections.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p41"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n11",
+      "relation": "uses",
+      "explanation": "The Transformer architecture uses layer normalization.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p41"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n12",
+      "relation": "uses",
+      "explanation": "The Transformer architecture uses point-wise fully connected layers.",
+      "cited_paragraph_ids": [
+        "p37",
+        "p38",
+        "p39",
+        "p40",
+        "p41",
+        "p42"
+      ]
+    },
+    {
+      "source": "n13",
+      "target": "n14",
+      "relation": "uses",
+      "explanation": "Convolutional neural networks are used in the Extended Neural GPU.",
+      "cited_paragraph_ids": [
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n13",
+      "target": "n15",
+      "relation": "uses",
+      "explanation": "Convolutional neural networks are used in ByteNet.",
+      "cited_paragraph_ids": [
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n13",
+      "target": "n16",
+      "relation": "uses",
+      "explanation": "Convolutional neural networks are used in ConvS2S.",
+      "cited_paragraph_ids": [
+        "p29",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n13",
+      "target": "n17",
+      "relation": "uses",
+      "explanation": "Self-attention is used in end-to-end memory networks.",
+      "cited_paragraph_ids": [
+        "p31",
+        "p32"
+      ]
+    }
+  ]
+}

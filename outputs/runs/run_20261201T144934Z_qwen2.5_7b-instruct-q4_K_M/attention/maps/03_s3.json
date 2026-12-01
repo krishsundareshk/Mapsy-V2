@@ -1,0 +1,401 @@
+{
+  "section_id": "s3",
+  "title": "Model Architecture",
+  "page_range": [
+    3,
+    6
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Model Architecture",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p37"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Encoder",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p39"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Decoder",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p40"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Self-Attention",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39",
+        "p41"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Feed-Forward Network",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p55"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Multi-Head Attention",
+      "parent": "n4",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p42",
+        "p46",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63",
+        "p64",
+        "p65",
+        "p66",
+        "p67",
+        "p68",
+        "p69",
+        "p70",
+        "p71",
+        "p72",
+        "p73"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Scaled Dot-Product Attention",
+      "parent": "n6",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p42",
+        "p46",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63",
+        "p64",
+        "p65",
+        "p66",
+        "p67",
+        "p68",
+        "p69",
+        "p70",
+        "p71",
+        "p72",
+        "p73"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Multi-Head Attention Mechanism",
+      "parent": "n6",
+      "depth": 4,
+      "cited_paragraph_ids": [
+        "p42",
+        "p46",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63",
+        "p64",
+        "p65",
+        "p66",
+        "p67",
+        "p68",
+        "p69",
+        "p70",
+        "p71",
+        "p72",
+        "p73"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Feed-Forward Network",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p74",
+        "p75",
+        "p76",
+        "p77",
+        "p78",
+        "p79",
+        "p80",
+        "p81",
+        "p82",
+        "p83",
+        "p84",
+        "p85",
+        "p86",
+        "p87",
+        "p88",
+        "p89",
+        "p90",
+        "p91",
+        "p92",
+        "p93",
+        "p94"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Positional Encoding",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p82",
+        "p83",
+        "p84",
+        "p85",
+        "p86",
+        "p87",
+        "p88",
+        "p89",
+        "p90",
+        "p91",
+        "p92",
+        "p93",
+        "p94"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "contains",
+      "explanation": "The encoder is a part of the overall model architecture.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "contains",
+      "explanation": "The decoder is a part of the overall model architecture.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "uses",
+      "explanation": "The encoder uses self-attention.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n5",
+      "relation": "uses",
+      "explanation": "The encoder uses feed-forward networks.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n9",
+      "relation": "uses",
+      "explanation": "The decoder uses feed-forward networks.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n6",
+      "relation": "is_a",
+      "explanation": "Multi-head attention is a type of self-attention.",
+      "cited_paragraph_ids": [
+        "p42",
+        "p46",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63",
+        "p64",
+        "p65",
+        "p66",
+        "p67",
+        "p68",
+        "p69",
+        "p70",
+        "p71",
+        "p72",
+        "p73"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n7",
+      "relation": "defines",
+      "explanation": "Scaled dot-product attention is defined as a specific type of multi-head attention.",
+      "cited_paragraph_ids": [
+        "p42",
+        "p46",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63",
+        "p64",
+        "p65",
+        "p66",
+        "p67",
+        "p68",
+        "p69",
+        "p70",
+        "p71",
+        "p72",
+        "p73"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n8",
+      "relation": "uses",
+      "explanation": "Multi-head attention uses scaled dot-product attention.",
+      "cited_paragraph_ids": [
+        "p42",
+        "p46",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63",
+        "p64",
+        "p65",
+        "p66",
+        "p67",
+        "p68",
+        "p69",
+        "p70",
+        "p71",
+        "p72",
+        "p73"
+      ]
+    },
+    {
+      "source": "n9",
+      "target": "n10",
+      "relation": "uses",
+      "explanation": "Positional encoding is used in the feed-forward network.",
+      "cited_paragraph_ids": [
+        "p82",
+        "p83",
+        "p84",
+        "p85",
+        "p86",
+        "p87",
+        "p88",
+        "p89",
+        "p90",
+        "p91",
+        "p92",
+        "p93",
+        "p94"
+      ]
+    }
+  ]
+}

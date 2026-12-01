@@ -1,0 +1,420 @@
+{
+  "section_id": "s3",
+  "title": "Model Architecture",
+  "page_range": [
+    3,
+    4
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Model Architecture",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p36",
+        "p37",
+        "p38",
+        "p39",
+        "p40",
+        "p41",
+        "p42",
+        "p43",
+        "p46",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Encoder",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p41",
+        "p42",
+        "p43",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p63"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Decoder",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p40",
+        "p41",
+        "p42",
+        "p43",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Self-Attention",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p42",
+        "p43",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Residual Connection",
+      "parent": "n4",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p42",
+        "p43",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Multi-Head Attention",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p40",
+        "p41",
+        "p42",
+        "p43",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Attention Function",
+      "parent": "n6",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p42",
+        "p43",
+        "p47",
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Scaled Dot-Product Attention",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p48",
+        "p49",
+        "p50",
+        "p51",
+        "p52",
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Dot-Product Attention",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p53",
+        "p54",
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Additive Attention",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p55",
+        "p56",
+        "p57",
+        "p58",
+        "p59",
+        "p60",
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Multi-Head Projection",
+      "parent": "n8",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p61",
+        "p62",
+        "p63"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Parallel Attention",
+      "parent": "n11",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p62",
+        "p63"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "is_a",
+      "explanation": "The encoder is a key component of the Transformer model architecture.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p41",
+        "p42",
+        "p43"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "is_a",
+      "explanation": "The decoder is another key component of the Transformer model architecture.",
+      "cited_paragraph_ids": [
+        "p40",
+        "p41",
+        "p42",
+        "p43"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "is_a",
+      "explanation": "Self-attention is a key mechanism in the encoder.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p42",
+        "p43"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n6",
+      "relation": "is_a",
+      "explanation": "Multi-head attention is a key mechanism in the decoder.",
+      "cited_paragraph_ids": [
+        "p40",
+        "p41",
+        "p42",
+        "p43"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n5",
+      "relation": "is_a",
+      "explanation": "Residual connections are used to improve the stability of the model.",
+      "cited_paragraph_ids": [
+        "p39",
+        "p40",
+        "p42",
+        "p43"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n7",
+      "relation": "is_a",
+      "explanation": "Attention functions are used to compute the output of the multi-head attention mechanism.",
+      "cited_paragraph_ids": [
+        "p42",
+        "p43"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n8",
+      "relation": "is_a",
+      "explanation": "Scaled dot-product attention is a specific type of attention function.",
+      "cited_paragraph_ids": [
+        "p47",
+        "p48"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n9",
+      "relation": "is_a",
+      "explanation": "Dot-product attention is another type of attention function.",
+      "cited_paragraph_ids": [
+        "p53",
+        "p54"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n10",
+      "relation": "is_a",
+      "explanation": "Additive attention is a type of attention function that uses a feed-forward network.",
+      "cited_paragraph_ids": [
+        "p55",
+        "p56"
+      ]
+    },
+    {
+      "source": "n8",
+      "target": "n11",
+      "relation": "is_a",
+      "explanation": "Multi-head projection is used to linearly project the queries, keys, and values.",
+      "cited_paragraph_ids": [
+        "p61",
+        "p62"
+      ]
+    },
+    {
+      "source": "n11",
+      "target": "n12",
+      "relation": "is_a",
+      "explanation": "Parallel attention is used to compute the output of the multi-head projection.",
+      "cited_paragraph_ids": [
+        "p62",
+        "p63"
+      ]
+    }
+  ]
+}

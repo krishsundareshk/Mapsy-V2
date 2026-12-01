@@ -1,0 +1,318 @@
+{
+  "section_id": "s4",
+  "title": "Why Self-Attention",
+  "page_range": [
+    6,
+    7
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Why Self-Attention",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p96"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Computational Complexity",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Self-Attention Layer",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p100"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Recurrent Layer",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p100"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Convolutional Layer",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p101"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Parallelization",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p98"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Path Length",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p99"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Interpretability",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p103"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Positional Encoding",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p86",
+        "p87",
+        "p88",
+        "p89",
+        "p90",
+        "p91",
+        "p92",
+        "p93",
+        "p94",
+        "p95"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Model Training",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p104",
+        "p105",
+        "p106",
+        "p107",
+        "p108",
+        "p109",
+        "p110",
+        "p111",
+        "p112",
+        "p113"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of computational complexity.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n6",
+      "relation": "explains",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of computational complexity.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n7",
+      "relation": "explains",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of path length.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n8",
+      "relation": "explains",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of interpretability.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n9",
+      "relation": "explains",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of interpretability.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n10",
+      "relation": "explains",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of interpretability.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "is_a",
+      "explanation": "Self-Attention layers connect all positions with a constant number of sequentially executed operations.",
+      "cited_paragraph_ids": [
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "causes",
+      "explanation": "Recurrent layers require O(n) sequential operations, making them slower than self-attention layers for long sequences.",
+      "cited_paragraph_ids": [
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n5",
+      "relation": "causes",
+      "explanation": "Convolutional layers do not connect all pairs of input and output positions, increasing path length and complexity.",
+      "cited_paragraph_ids": [
+        "p101"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n3",
+      "relation": "depends_on",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of computational complexity.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n4",
+      "relation": "compares_with",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of computational complexity.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n5",
+      "relation": "compares_with",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of computational complexity.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n3",
+      "relation": "compares_with",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of path length.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n4",
+      "relation": "compares_with",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of path length.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n5",
+      "relation": "compares_with",
+      "explanation": "Self-Attention layers are compared to recurrent and convolutional layers in terms of path length.",
+      "cited_paragraph_ids": [
+        "p96",
+        "p97",
+        "p98",
+        "p99",
+        "p100",
+        "p101"
+      ]
+    }
+  ]
+}

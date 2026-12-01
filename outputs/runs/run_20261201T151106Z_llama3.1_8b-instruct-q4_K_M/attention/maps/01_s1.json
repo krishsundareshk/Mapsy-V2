@@ -1,0 +1,225 @@
+{
+  "section_id": "s1",
+  "title": "Introduction",
+  "page_range": [
+    2
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Introduction",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p23"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Recurrent Neural Networks",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p24"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Attention Mechanisms",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p26"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "Sequential Computation",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p25"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Parallelization",
+      "parent": "n4",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p25"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Self-Attention",
+      "parent": "n3",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p30"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Transformer Model",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p27"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Encoder-Decoder Architecture",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Model Advantages",
+      "parent": "n7",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p32"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Background Models",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p28"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Convolutional Neural Networks",
+      "parent": "n10",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p29"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "End-to-End Memory Networks",
+      "parent": "n10",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p31"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "describes",
+      "explanation": "The introduction discusses the current state of recurrent neural networks in sequence modeling and transduction problems.",
+      "cited_paragraph_ids": [
+        "p23",
+        "p24"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n3",
+      "relation": "describes",
+      "explanation": "The introduction also discusses the role of attention mechanisms in sequence modeling and transduction models.",
+      "cited_paragraph_ids": [
+        "p23",
+        "p26"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "explains",
+      "explanation": "Recurrent neural networks typically factor computation along the symbol positions of the input and output sequences.",
+      "cited_paragraph_ids": [
+        "p24",
+        "p25"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n6",
+      "relation": "describes",
+      "explanation": "Attention mechanisms, including self-attention, are used to model dependencies between input and output sequences.",
+      "cited_paragraph_ids": [
+        "p26",
+        "p30"
+      ]
+    },
+    {
+      "source": "n1",
+      "target": "n7",
+      "relation": "proposes",
+      "explanation": "The introduction proposes a new model architecture, the Transformer, which relies entirely on self-attention.",
+      "cited_paragraph_ids": [
+        "p23",
+        "p27"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n8",
+      "relation": "describes",
+      "explanation": "The Transformer model has an encoder-decoder structure, similar to other competitive neural sequence transduction models.",
+      "cited_paragraph_ids": [
+        "p34"
+      ]
+    },
+    {
+      "source": "n7",
+      "target": "n9",
+      "relation": "motivates",
+      "explanation": "The Transformer model has several advantages over other models, including improved parallelization and model performance.",
+      "cited_paragraph_ids": [
+        "p32"
+      ]
+    },
+    {
+      "source": "n10",
+      "target": "n11",
+      "relation": "describes",
+      "explanation": "The background models discussed include convolutional neural networks, which are used in models such as the Extended Neural GPU and ByteNet.",
+      "cited_paragraph_ids": [
+        "p28",
+        "p29"
+      ]
+    },
+    {
+      "source": "n10",
+      "target": "n12",
+      "relation": "describes",
+      "explanation": "The background models also include end-to-end memory networks, which are based on a recurrent attention mechanism.",
+      "cited_paragraph_ids": [
+        "p31"
+      ]
+    },
+    {
+      "source": "n4",
+      "target": "n5",
+      "relation": "explains",
+      "explanation": "Sequential computation precludes parallelization within training examples, which becomes critical at longer sequence lengths.",
+      "cited_paragraph_ids": [
+        "p25"
+      ]
+    },
+    {
+      "source": "n6",
+      "target": "n7",
+      "relation": "used_in",
+      "explanation": "Self-attention is used in the Transformer model to compute representations of the input and output sequences.",
+      "cited_paragraph_ids": [
+        "p27",
+        "p30"
+      ]
+    }
+  ]
+}

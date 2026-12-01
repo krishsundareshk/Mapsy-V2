@@ -1,0 +1,361 @@
+{
+  "section_id": "s1",
+  "title": "Introduction",
+  "page_range": [
+    1,
+    2
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "label": "Introduction",
+      "parent": null,
+      "depth": 0,
+      "cited_paragraph_ids": [
+        "p23",
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "id": "n2",
+      "label": "Background",
+      "parent": "n1",
+      "depth": 1,
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "id": "n3",
+      "label": "Self-Attention",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n4",
+      "label": "End-to-End Memory Networks",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n5",
+      "label": "Convolutional Neural Networks",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p28",
+        "p29"
+      ]
+    },
+    {
+      "id": "n6",
+      "label": "Recurrent Neural Networks",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "id": "n7",
+      "label": "Encoder-Decoder Architecture",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "id": "n8",
+      "label": "Transformer Architecture",
+      "parent": "n2",
+      "depth": 2,
+      "cited_paragraph_ids": [
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "id": "n9",
+      "label": "Attention Mechanism",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n10",
+      "label": "Intra-Attention",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n11",
+      "label": "Multi-Head Attention",
+      "parent": "n3",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p28",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "id": "n12",
+      "label": "Parallelization",
+      "parent": "n2",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "id": "n13",
+      "label": "Sequence Modeling",
+      "parent": "n2",
+      "depth": 3,
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "n1",
+      "target": "n2",
+      "relation": "explains",
+      "explanation": "The introduction explains the background of sequence modeling and transduction problems.",
+      "cited_paragraph_ids": [
+        "p23",
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n3",
+      "relation": "is_a",
+      "explanation": "Self-attention is a type of attention mechanism.",
+      "cited_paragraph_ids": [
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n4",
+      "relation": "is_a",
+      "explanation": "End-to-end memory networks are a type of recurrent attention mechanism.",
+      "cited_paragraph_ids": [
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n5",
+      "relation": "is_a",
+      "explanation": "Convolutional neural networks are a type of neural network.",
+      "cited_paragraph_ids": [
+        "p28",
+        "p29"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n6",
+      "relation": "is_a",
+      "explanation": "Recurrent neural networks are a type of neural network.",
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n7",
+      "relation": "is_a",
+      "explanation": "Encoder-decoder architecture is a type of neural network architecture.",
+      "cited_paragraph_ids": [
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n8",
+      "relation": "is_a",
+      "explanation": "Transformer architecture is a type of neural network architecture.",
+      "cited_paragraph_ids": [
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n9",
+      "relation": "explains",
+      "explanation": "Self-attention explains how it works.",
+      "cited_paragraph_ids": [
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n10",
+      "relation": "is_a",
+      "explanation": "Intra-attention is a type of self-attention.",
+      "cited_paragraph_ids": [
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n3",
+      "target": "n11",
+      "relation": "explains",
+      "explanation": "Multi-head attention explains how it works.",
+      "cited_paragraph_ids": [
+        "p28",
+        "p30",
+        "p31",
+        "p32"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n12",
+      "relation": "explains",
+      "explanation": "Parallelization explains how it works.",
+      "cited_paragraph_ids": [
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    },
+    {
+      "source": "n2",
+      "target": "n13",
+      "relation": "explains",
+      "explanation": "Sequence modeling explains how it works.",
+      "cited_paragraph_ids": [
+        "p24",
+        "p25",
+        "p26",
+        "p27",
+        "p28",
+        "p29",
+        "p30",
+        "p31",
+        "p32",
+        "p33",
+        "p34"
+      ]
+    }
+  ]
+}
