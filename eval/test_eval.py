@@ -10,7 +10,15 @@ from eval.db import compare_to_previous_best, connect, create_run, get_run_metri
 from eval.layer1 import eval_stage1_parsing, eval_stage2_chapters, eval_stage3_4_and_edges
 from eval.layer2 import eval_layer2_tree, mindmap_to_plain_tree, paired_comparison, parse_notebooklm_markdown
 from eval.layer3 import compute_layer3_from_calls
+from eval.run_eval import evaluate_from_artifacts, save_rep_artifacts
+from mapsy.llm import generate_section_mindmap
 from mapsy.parser import extract_elements, parse_pdf
+from mapsy.providers import LLMProvider, ProviderResult
+
+
+class _TruncatedProvider(LLMProvider):
+    def generate(self, messages, params):
+        return ProviderResult(text='{"nodes": [{"id": "n1"', input_tokens=1000, output_tokens=2500, finish_reason="length", latency_ms=500.0)
 
 
 def _make_sample_pdf(path: Path) -> None:
@@ -102,6 +110,48 @@ def run_checks() -> None:
             assert cmp["previous_best_id"] == r1
             assert all(d["no_worse"] for d in cmp["diffs"])
             assert len(get_run_metrics(conn, r1)) == len(l1 + l2_a + l3)
+
+        # 6. Phase 0 checks: preserve finish_reason="length" on JSONDecodeError, max context_utilization, rerun determinism
+        sec_map, trunc_call = generate_section_mindmap(
+            {"section_id": "s1", "title": "Test", "page_range": [1, 1]},
+            elements,
+            model="fake",
+            provider=_TruncatedProvider(),
+        )
+        assert sec_map is None
+        assert trunc_call["finish_reason"] == "length", f"Expected length, got {trunc_call['finish_reason']}"
+        assert "JSONDecodeError" in (trunc_call["parse_error"] or "")
+        assert trunc_call["raw_response"].startswith('{"nodes"')
+
+        l3_multi = compute_layer3_from_calls(
+            [
+                {"document": "sample.pdf", "input_tokens": 4096, "output_tokens": 100, "latency_ms": 1000.0, "finish_reason": "stop", "attempt_number": 1, "output_valid": True, "context_limit": 8192},
+                {"document": "sample.pdf", "input_tokens": 2048, "output_tokens": 2500, "latency_ms": 2000.0, "finish_reason": "length", "attempt_number": 1, "output_valid": False, "context_limit": 8192},
+            ],
+            doc_node_counts={"sample.pdf": 5},
+        )
+        ctx_util = next(m["value"] for m in l3_multi if m["name"] == "context_utilization")
+        trunc_rate = next(m["value"] for m in l3_multi if m["name"] == "truncation_rate")
+        cost_val = next(m["value"] for m in l3_multi if m["name"] == "cost_usd")
+        assert ctx_util == 0.5, f"Expected max 0.5, got {ctx_util}"
+        assert trunc_rate == 0.5, f"Expected 0.5, got {trunc_rate}"
+        assert cost_val is None, "Local model cost must be None"
+
+        # Artifact rerun produces identical deterministic metrics with zero LLM calls
+        art_dir = Path(tmp) / "art_rep1"
+        res_stub = {
+            "parsed_json": parsed_json,
+            "detected_sections": {"sections": mindmap["sections"]},
+            "expected_sections": mindmap["sections"],
+            "mindmap": mindmap,
+            "llm_calls": calls,
+            "model": "llama3.2:3b",
+            "config_hash": "abc123",
+        }
+        save_rep_artifacts(art_dir, pdf_path, res_stub, parse_ms=parse_ms, page_count=2)
+        m_run1, _, _ = evaluate_from_artifacts(art_dir)
+        m_run2, _, _ = evaluate_from_artifacts(art_dir)
+        assert m_run1 == m_run2, "eval --rerun must reproduce identical deterministic metrics"
 
     print("ALL CHECKS PASSED")
 

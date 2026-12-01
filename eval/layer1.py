@@ -175,16 +175,23 @@ def eval_stage1_parsing(
     return records
 
 
+_BOILERPLATE_RE = re.compile(r"\b(references|bibliography|acknowledg(e)?ments?|appendix)\b", re.IGNORECASE)
+
+
 def eval_stage2_chapters(
     pdf_path: str | Path,
-    mindmap: dict[str, Any] | None,
+    detected_sections: dict[str, Any] | list[dict[str, Any]] | None,
     elements: list[dict[str, Any]],
     context_budget_chars: int = 18000,
+    reference_sections: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Stage 2: chapter/topic detection vs PyMuPDF bookmarks + reference-free chunkability."""
+    """Stage 2: score ALL detected_sections (not just surviving maps) vs reference_sections or PyMuPDF TOC."""
     doc_name = Path(pdf_path).name
     records: list[dict[str, Any]] = []
-    topics = (mindmap or {}).get("sections") or (mindmap or {}).get("topics") or []
+    if isinstance(detected_sections, list):
+        topics = detected_sections
+    else:
+        topics = (detected_sections or {}).get("sections") or (detected_sections or {}).get("topics") or []
 
     def add(name: str, val: float | None, direction: str, needs_ref: bool = False, meta: dict | None = None) -> None:
         records.append({
@@ -193,9 +200,12 @@ def eval_stage2_chapters(
             "needs_reference": needs_ref, "role": "target", "value": val, "meta": meta or {},
         })
 
-    pdf = fitz.open(str(pdf_path))
-    toc = [(title, page) for _lvl, title, page in pdf.get_toc() if page > 1]
-    pdf.close()
+    if reference_sections is not None:
+        ref = [(str(r.get("title", "")), int((r.get("page_range") or [1])[0])) for r in reference_sections]
+    else:
+        pdf = fitz.open(str(pdf_path))
+        ref = [(title, page) for _lvl, title, page in pdf.get_toc() if page > 1]
+        pdf.close()
 
     pred_starts = []
     for t in topics:
@@ -203,27 +213,39 @@ def eval_stage2_chapters(
         if isinstance(pr, list) and pr:
             pred_starts.append((str(t.get("title", "")), int(pr[0])))
 
-    if toc and pred_starts:
+    add("detected_section_count", float(len(topics)), "higher", needs_ref=False)
+    boilerplate_hit = 1.0 if any(_BOILERPLATE_RE.search(str(t.get("title", ""))) for t in topics) else 0.0
+    add("boilerplate_detected", boilerplate_hit, "lower", needs_ref=False)
+
+    def _score_boundaries(tol: int, suffix: str, ignore_page1: bool) -> None:
+        r_list = [r for r in ref if (r[1] > 1 or not ignore_page1)]
+        p_list = [p for p in pred_starts if (p[1] > 1 or not ignore_page1)]
+        if not r_list:
+            return
         matched_ref = set()
         title_sims = []
         hits = 0
-        for p_title, p_page in pred_starts:
-            if p_page <= 1:
-                continue
-            for idx, (r_title, r_page) in enumerate(toc):
-                if idx not in matched_ref and abs(p_page - r_page) <= 1:
+        for p_title, p_page in p_list:
+            for idx, (r_title, r_page) in enumerate(r_list):
+                if idx not in matched_ref and abs(p_page - r_page) <= tol:
                     matched_ref.add(idx)
                     hits += 1
                     title_sims.append(_norm_edit_sim(p_title, r_title))
                     break
-        pred_gt1 = [p for p in pred_starts if p[1] > 1]
-        prec = hits / max(len(pred_gt1), 1)
-        rec = hits / max(len(toc), 1)
+        prec = hits / max(len(p_list), 1)
+        rec = hits / max(len(r_list), 1)
         f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) else 0.0
-        add("chapter_f1_pm1_page", round(f1, 4), "higher", needs_ref=True)
-        add("chapter_over_under_ratio", round(len(pred_starts) / max(len(toc), 1), 4), "lower", needs_ref=True)
-        if title_sims:
+        add(f"chapter_precision_{suffix}", round(prec, 4), "higher", needs_ref=True)
+        add(f"chapter_recall_{suffix}", round(rec, 4), "higher", needs_ref=True)
+        add(f"chapter_f1_{suffix}", round(f1, 4), "higher", needs_ref=True)
+        if suffix == "pm1_page" and title_sims:
             add("chapter_title_match", round(sum(title_sims) / len(title_sims), 4), "higher", needs_ref=True)
+
+    if ref:
+        ignore_p1 = reference_sections is None
+        _score_boundaries(0, "tol0", ignore_page1=ignore_p1)
+        _score_boundaries(1, "pm1_page", ignore_page1=ignore_p1)
+        add("chapter_over_under_ratio", round(len(pred_starts) / max(len(ref), 1), 4), "lower", needs_ref=True)
 
     # Reference-free chunkability
     total_chars = sum(len(e.get("text", "")) for e in elements)
@@ -237,25 +259,42 @@ def eval_stage3_4_and_edges(
     pdf_path: str | Path,
     mindmap: dict[str, Any] | None,
     elements: list[dict[str, Any]],
+    expected_sections: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Stages 3-4 deterministic gates + deterministic edge quality."""
+    """Stages 3-4 deterministic gates + edge quality (both paper-level over all sections AND valid-only)."""
     doc_name = Path(pdf_path).name
     records: list[dict[str, Any]] = []
     valid_elem_ids = {e["id"] for e in elements}
 
-    def add(stage: str, name: str, val: float, direction: str, role: str = "gate", relative_only: bool = False) -> None:
+    def add(stage: str, name: str, val: float | None, direction: str, role: str = "gate", relative_only: bool = False) -> None:
         records.append({
             "document": doc_name, "layer": 1, "stage": stage, "scope": "edge" if stage == "edge_quality" else "document",
             "name": name, "direction": direction, "tier": "core",
-            "needs_reference": False, "role": role, "value": round(val, 4), "relative_only": relative_only,
+            "needs_reference": False, "role": role, "value": round(val, 4) if val is not None else None,
+            "relative_only": relative_only,
         })
 
     sections = (mindmap or {}).get("sections") or (mindmap or {}).get("topics") or []
-    if not mindmap or not isinstance(sections, list) or not sections:
-        add("generation", "gate_schema_valid", 0.0, "higher", role="gate")
-        return records
+    expected_n = len(expected_sections) if expected_sections else len(sections)
+    surviving_n = len(sections)
+    survival_rate = (surviving_n / expected_n) if expected_n > 0 else 0.0
 
-    add("generation", "gate_schema_valid", 1.0, "higher", role="gate")
+    add("generation", "section_survival_rate", survival_rate, "higher", role="gate")
+    add("generation", "gate_schema_valid", survival_rate, "higher", role="gate")
+    add("generation", "gate_schema_valid_valid_only", 1.0 if surviving_n > 0 else 0.0, "higher", role="gate")
+    add("generation", "requested_max_depth", 2.0, "lower", role="target")
+
+    if not sections:
+        add("generation", "gate_tree_valid_rate", 0.0, "higher", role="gate")
+        add("generation", "gate_tree_valid_rate_valid_only", None, "higher", role="gate")
+        add("generation", "max_depth", 0.0, "lower", role="target")
+        add("edge_quality", "valid_edge_count", 0.0, "higher", role="target")
+        add("edge_quality", "edge_ids_exist_rate", 0.0, "higher", role="gate")
+        add("edge_quality", "edge_relation_vocab_rate", 0.0, "higher", role="target")
+        add("edge_quality", "edge_explanation_length_ok_rate", 0.0, "higher", role="target")
+        add("edge_quality", "edge_endpoint_mention_rate", 0.0, "higher", role="target")
+        add("edge_quality", "edge_citation_valid_rate", 0.0, "higher", role="target")
+        return records
 
     tree_valid_count = 0
     max_depth = 0
@@ -272,7 +311,6 @@ def eval_stage3_4_and_edges(
         id_map = {n.get("id"): n for n in nodes if n.get("id")}
         roots = [n for n in nodes if not n.get("parent")]
         orphans = [n for n in nodes if n.get("parent") and n.get("parent") not in id_map]
-        # Cycle check
         has_cycle = False
         for nid in id_map:
             seen = set()
@@ -307,14 +345,23 @@ def eval_stage3_4_and_edges(
             if cites and all(c in valid_elem_ids for c in cites):
                 edge_cite_valid += 1
 
-    add("generation", "gate_tree_valid_rate", tree_valid_count / len(sections), "higher", role="gate")
+    # Paper-level (denominator = all expected sections) vs valid-only (denominator = surviving sections)
+    add("generation", "gate_tree_valid_rate", tree_valid_count / max(expected_n, 1), "higher", role="gate")
+    add("generation", "gate_tree_valid_rate_valid_only", tree_valid_count / surviving_n, "higher", role="gate")
     add("generation", "max_depth", float(max_depth), "lower", role="target")
+    add("edge_quality", "valid_edge_count", float(edge_total), "higher", role="target")
 
     if edge_total > 0:
-        add("edge_quality", "edge_ids_exist_rate", edge_ids_ok / edge_total, "higher", role="gate")
-        add("edge_quality", "edge_relation_vocab_rate", edge_vocab_ok / edge_total, "higher", role="target")
-        add("edge_quality", "edge_explanation_length_ok_rate", edge_len_ok / edge_total, "higher", role="target")
-        add("edge_quality", "edge_endpoint_mention_rate", edge_endpoint_mention / edge_total, "higher", role="target")
-        add("edge_quality", "edge_citation_valid_rate", edge_cite_valid / edge_total, "higher", role="target")
+        # Paper-level scales by survival_rate so failed sections penalize paper-level quality; valid_only is unscaled
+        for mname, cnt, role in [
+            ("edge_ids_exist_rate", edge_ids_ok, "gate"),
+            ("edge_relation_vocab_rate", edge_vocab_ok, "target"),
+            ("edge_explanation_length_ok_rate", edge_len_ok, "target"),
+            ("edge_endpoint_mention_rate", edge_endpoint_mention, "target"),
+            ("edge_citation_valid_rate", edge_cite_valid, "target"),
+        ]:
+            vo = cnt / edge_total
+            add("edge_quality", mname, vo * survival_rate, "higher", role=role)
+            add("edge_quality", f"{mname}_valid_only", vo, "higher", role=role)
 
     return records

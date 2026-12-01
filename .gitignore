@@ -6,5 +6,6 @@ eval/eval.db
 eval/eval.db-journal
 uploads/
 outputs/
+benchmarks/
 *.log
 .DS_Store

@@ -3,10 +3,9 @@ from __future__ import annotations
 
 import json
 import os
-import time
 from typing import Any
 
-import httpx
+from mapsy.providers import LLMProvider, OllamaProvider
 
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 DEFAULT_MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
@@ -128,61 +127,63 @@ def detect_sections(
     elements: list[dict[str, Any]],
     model: str = DEFAULT_MODEL,
     timeout_s: float = 120.0,
+    provider: LLMProvider | None = None,
+    num_ctx: int = DEFAULT_CTX_LIMIT,
+    seed: int | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    """Run an Ollama call to detect proper sections (papers) or chapters (books) across the full PDF."""
+    """Run an LLM call to detect proper sections (papers) or chapters (books) across the full PDF."""
     outline_text = _compact_outline_for_detection(elements)
-    body = {
-        "model": model,
-        "format": "json",
-        "stream": False,
-        "options": {"temperature": 0.1, "num_ctx": DEFAULT_CTX_LIMIT, "num_predict": 1024},
-        "messages": [
+    prov = provider or OllamaProvider(base_url=OLLAMA_URL)
+    res = prov.generate(
+        [
             {"role": "system", "content": DETECT_SECTIONS_PROMPT},
             {"role": "user", "content": f"Document outline:\n{outline_text}"},
         ],
-    }
-    t0 = time.perf_counter()
+        {
+            "model": model,
+            "format": "json",
+            "temperature": 0.1,
+            "num_ctx": num_ctx,
+            "num_predict": 1024,
+            "timeout_s": timeout_s,
+            "seed": seed,
+        },
+    )
     call_meta: dict[str, Any] = {
         "model": model,
+        "chapter": "all",
         "stage": "chapter_detection",
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "latency_ms": 0.0,
-        "finish_reason": "unknown",
+        "input_tokens": res.input_tokens,
+        "output_tokens": res.output_tokens,
+        "latency_ms": res.latency_ms,
+        "finish_reason": res.finish_reason,
         "attempt_number": 1,
         "output_valid": False,
-        "error": None,
-        "context_limit": DEFAULT_CTX_LIMIT,
+        "error": res.error,
+        "parse_error": None,
+        "raw_response": res.text,
+        "context_limit": num_ctx,
+        "seed": seed,
     }
+    if res.error:
+        return None, call_meta
+    if not res.text.strip():
+        call_meta["parse_error"] = "empty_response"
+        call_meta["error"] = "empty_response"
+        return None, call_meta
     try:
-        with httpx.Client(timeout=timeout_s) as client:
-            resp = client.post(f"{OLLAMA_URL}/api/chat", json=body)
-            resp.raise_for_status()
-            data = resp.json()
-        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
-        call_meta["input_tokens"] = int(data.get("prompt_eval_count") or 0)
-        call_meta["output_tokens"] = int(data.get("eval_count") or 0)
-        call_meta["finish_reason"] = str(data.get("done_reason") or ("stop" if data.get("done") else "length"))
-        content = (data.get("message") or {}).get("content") or ""
-        if not content.strip():
-            call_meta["error"] = "empty_response"
-            return None, call_meta
-        parsed = json.loads(content)
-        valid = isinstance(parsed, dict) and isinstance(parsed.get("sections"), list) and len(parsed["sections"]) > 0
-        call_meta["output_valid"] = valid
-        if not valid:
-            call_meta["error"] = "invalid_schema"
-        return parsed, call_meta
-    except httpx.TimeoutException:
-        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
-        call_meta["finish_reason"] = "timeout"
-        call_meta["error"] = "timeout"
+        parsed = json.loads(res.text)
+    except json.JSONDecodeError as exc:
+        # Preserve provider finish_reason (e.g. "length") separately from JSON parse failure
+        call_meta["parse_error"] = f"JSONDecodeError: {exc}"
+        call_meta["error"] = call_meta["parse_error"]
         return None, call_meta
-    except Exception as exc:
-        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
-        call_meta["finish_reason"] = "error"
-        call_meta["error"] = f"{type(exc).__name__}: {exc}"
-        return None, call_meta
+    valid = isinstance(parsed, dict) and isinstance(parsed.get("sections"), list) and len(parsed["sections"]) > 0
+    call_meta["output_valid"] = valid
+    if not valid:
+        call_meta["parse_error"] = "invalid_schema"
+        call_meta["error"] = "invalid_schema"
+    return (parsed if valid else None), call_meta
 
 
 SECTION_MINDMAP_PROMPT = f"""You are MAPSY, a concept-map generator.
@@ -223,6 +224,9 @@ def generate_section_mindmap(
     model: str = DEFAULT_MODEL,
     max_chars: int = 12000,
     timeout_s: float = 180.0,
+    provider: LLMProvider | None = None,
+    num_ctx: int = DEFAULT_CTX_LIMIT,
+    seed: int | None = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
     """Generate a rich multi-node mind map for a single section/chapter."""
     pr = section.get("page_range")
@@ -237,71 +241,67 @@ def generate_section_mindmap(
 
     payload_text = _compact_input_json(sec_elems, max_chars=max_chars)
     title = str(section.get("title") or "Section")
-    body = {
-        "model": model,
-        "format": "json",
-        "stream": False,
-        "options": {"temperature": 0.2, "num_ctx": DEFAULT_CTX_LIMIT, "num_predict": 2500},
-        "messages": [
+    prov = provider or OllamaProvider(base_url=OLLAMA_URL)
+    res = prov.generate(
+        [
             {"role": "system", "content": SECTION_MINDMAP_PROMPT},
             {"role": "user", "content": f"Section title: {title}\nSection JSON:\n{payload_text}"},
         ],
-    }
-
-    t0 = time.perf_counter()
+        {
+            "model": model,
+            "format": "json",
+            "temperature": 0.2,
+            "num_ctx": num_ctx,
+            "num_predict": 2500,
+            "timeout_s": timeout_s,
+            "seed": seed,
+        },
+    )
     call_meta: dict[str, Any] = {
         "model": model,
         "chapter": title,
         "stage": "generation",
-        "input_tokens": 0,
-        "output_tokens": 0,
-        "latency_ms": 0.0,
-        "finish_reason": "unknown",
+        "input_tokens": res.input_tokens,
+        "output_tokens": res.output_tokens,
+        "latency_ms": res.latency_ms,
+        "finish_reason": res.finish_reason,
         "attempt_number": 1,
         "output_valid": False,
-        "error": None,
-        "context_limit": DEFAULT_CTX_LIMIT,
+        "error": res.error,
+        "parse_error": None,
+        "raw_response": res.text,
+        "context_limit": num_ctx,
+        "seed": seed,
     }
+    if res.error:
+        return None, call_meta
+    if not res.text.strip():
+        call_meta["parse_error"] = "empty_response"
+        call_meta["error"] = "empty_response"
+        return None, call_meta
     try:
-        with httpx.Client(timeout=timeout_s) as client:
-            resp = client.post(f"{OLLAMA_URL}/api/chat", json=body)
-            resp.raise_for_status()
-            data = resp.json()
-        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
-        call_meta["input_tokens"] = int(data.get("prompt_eval_count") or 0)
-        call_meta["output_tokens"] = int(data.get("eval_count") or 0)
-        call_meta["finish_reason"] = str(data.get("done_reason") or ("stop" if data.get("done") else "length"))
-
-        content = (data.get("message") or {}).get("content") or ""
-        if not content.strip():
-            call_meta["error"] = "empty_response"
-            return None, call_meta
-
-        parsed = json.loads(content)
-        nodes = parsed.get("nodes") if isinstance(parsed, dict) else None
-        valid = isinstance(nodes, list) and len(nodes) >= 2
-        call_meta["output_valid"] = valid
-        if not valid:
-            call_meta["error"] = "invalid_schema_or_too_few_nodes"
-            return None, call_meta
-
-        return {
-            "section_id": section.get("section_id") or title.lower().replace(" ", "_")[:16],
-            "title": title,
-            "page_range": pr if isinstance(pr, list) else [1, 1],
-            "nodes": nodes,
-            "edges": parsed.get("edges") or [],
-        }, call_meta
-    except httpx.TimeoutException:
-        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
-        call_meta["finish_reason"] = "timeout"
-        call_meta["error"] = "timeout"
+        parsed = json.loads(res.text)
+    except json.JSONDecodeError as exc:
+        # Preserve provider finish_reason (e.g. "length") separately from JSON parse failure
+        call_meta["parse_error"] = f"JSONDecodeError: {exc}"
+        call_meta["error"] = call_meta["parse_error"]
         return None, call_meta
-    except Exception as exc:
-        call_meta["latency_ms"] = (time.perf_counter() - t0) * 1000.0
-        call_meta["finish_reason"] = "error"
-        call_meta["error"] = f"{type(exc).__name__}: {exc}"
+
+    nodes = parsed.get("nodes") if isinstance(parsed, dict) else None
+    valid = isinstance(nodes, list) and len(nodes) >= 2
+    call_meta["output_valid"] = valid
+    if not valid:
+        call_meta["parse_error"] = "invalid_schema_or_too_few_nodes"
+        call_meta["error"] = call_meta["parse_error"]
         return None, call_meta
+
+    return {
+        "section_id": section.get("section_id") or title.lower().replace(" ", "_")[:16],
+        "title": title,
+        "page_range": pr if isinstance(pr, list) else [1, 1],
+        "nodes": nodes,
+        "edges": parsed.get("edges") or [],
+    }, call_meta
 
 
 def generate_mindmap(

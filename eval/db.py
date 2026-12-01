@@ -18,7 +18,12 @@ CREATE TABLE IF NOT EXISTS runs (
     model_versions TEXT NOT NULL,
     document_set TEXT NOT NULL,
     notes TEXT DEFAULT '',
-    is_previous_best INTEGER DEFAULT 0
+    is_previous_best INTEGER DEFAULT 0,
+    benchmark_id TEXT,
+    model TEXT,
+    mode TEXT,
+    rep INTEGER,
+    artifact_dir TEXT
 );
 
 CREATE TABLE IF NOT EXISTS metrics (
@@ -53,10 +58,33 @@ CREATE TABLE IF NOT EXISTS llm_calls (
     attempt_number INTEGER NOT NULL DEFAULT 1,
     output_valid INTEGER NOT NULL DEFAULT 0,
     error TEXT,
+    parse_error TEXT,
+    raw_response TEXT,
     context_limit INTEGER NOT NULL DEFAULT 8192,
     created_at TEXT NOT NULL
 );
 """
+
+
+def _ensure_columns(conn: sqlite3.Connection) -> None:
+    migrations = {
+        "runs": [
+            ("benchmark_id", "TEXT"),
+            ("model", "TEXT"),
+            ("mode", "TEXT"),
+            ("rep", "INTEGER"),
+            ("artifact_dir", "TEXT"),
+        ],
+        "llm_calls": [
+            ("parse_error", "TEXT"),
+            ("raw_response", "TEXT"),
+        ],
+    }
+    for table, cols in migrations.items():
+        existing = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+        for col, ctype in cols:
+            if col not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ctype}")
 
 
 def connect(db_path: Path | str = DEFAULT_DB_PATH) -> sqlite3.Connection:
@@ -64,6 +92,7 @@ def connect(db_path: Path | str = DEFAULT_DB_PATH) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.executescript(SCHEMA)
+    _ensure_columns(conn)
     return conn
 
 
@@ -74,12 +103,19 @@ def create_run(
     model_versions: dict[str, Any] | str,
     document_set: str,
     notes: str = "",
+    benchmark_id: str | None = None,
+    model: str | None = None,
+    mode: str | None = None,
+    rep: int | None = None,
+    artifact_dir: str | None = None,
 ) -> int:
     mv = json.dumps(model_versions) if isinstance(model_versions, dict) else str(model_versions)
     now = datetime.now(timezone.utc).isoformat()
     cur = conn.execute(
-        "INSERT INTO runs (created_at, system, config_hash, model_versions, document_set, notes) VALUES (?, ?, ?, ?, ?, ?)",
-        (now, system, config_hash, mv, document_set, notes),
+        """INSERT INTO runs
+        (created_at, system, config_hash, model_versions, document_set, notes, benchmark_id, model, mode, rep, artifact_dir)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (now, system, config_hash, mv, document_set, notes, benchmark_id, model, mode, rep, artifact_dir),
     )
     conn.commit()
     return int(cur.lastrowid)
@@ -139,6 +175,8 @@ def insert_llm_calls(conn: sqlite3.Connection, run_id: int, calls: list[dict[str
             int(c.get("attempt_number", 1)),
             int(bool(c.get("output_valid", False))),
             c.get("error"),
+            c.get("parse_error"),
+            c.get("raw_response"),
             int(c.get("context_limit", 8192)),
             c.get("created_at", now),
         )
@@ -146,8 +184,8 @@ def insert_llm_calls(conn: sqlite3.Connection, run_id: int, calls: list[dict[str
     ]
     conn.executemany(
         """INSERT INTO llm_calls
-        (run_id, document, chapter, stage, model, input_tokens, output_tokens, latency_ms, finish_reason, attempt_number, output_valid, error, context_limit, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (run_id, document, chapter, stage, model, input_tokens, output_tokens, latency_ms, finish_reason, attempt_number, output_valid, error, parse_error, raw_response, context_limit, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         rows,
     )
     conn.commit()

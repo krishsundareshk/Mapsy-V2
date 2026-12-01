@@ -111,20 +111,36 @@ def eval_layer2_tree(
     tree: list[dict[str, Any]],
     source_text: str,
     pdf_path: str | Path | None = None,
+    valid_source_text: str | None = None,
+    expected_section_count: int | None = None,
+    valid_section_count: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Compute Layer 2 faithfulness, coverage, and structure metrics on a common plain tree."""
+    """Compute Layer 2 faithfulness, coverage, and structure metrics (paper-level + valid-only)."""
     node_count = len(tree)
     records: list[dict[str, Any]] = []
 
-    def add(stage: str, name: str, val: float, direction: str, relative_only: bool = False, meta: dict | None = None) -> None:
+    def add(stage: str, name: str, val: float | None, direction: str, relative_only: bool = False, meta: dict | None = None) -> None:
         records.append({
             "document": document, "layer": 2, "stage": stage, "scope": "document",
             "name": name, "direction": direction, "tier": "core",
-            "needs_reference": False, "role": "target", "value": round(val, 4),
+            "needs_reference": False, "role": "target", "value": round(val, 4) if val is not None else None,
             "node_count": node_count, "relative_only": relative_only, "meta": meta or {},
         })
 
+    add("structure", "node_count", float(node_count), "higher")
+
     if node_count == 0:
+        # Paper-level: failed sections contribute 0 nodes and 0 coverage
+        add("faithfulness", "term_grounding_flag_rate", None, "lower")
+        add("faithfulness", "retrieval_support_mean", 0.0, "higher")
+        add("coverage", "keyphrase_recall_top30", 0.0, "higher")
+        add("coverage", "section_coverage", 0.0, "higher")
+        add("structure", "max_depth", 0.0, "lower")
+        add("structure", "branching_3_to_7_share", 0.0, "higher")
+        add("structure", "mean_label_words", 0.0, "lower")
+        add("structure", "duplicate_label_rate", 0.0, "lower")
+        add("structure", "sibling_overlap_rate", 0.0, "lower")
+        add("structure", "orphan_count", 0.0, "lower")
         return records
 
     src_words = _keywords(source_text)
@@ -144,15 +160,30 @@ def eval_layer2_tree(
         best_p = max((len(nw & ps) / len(nw) for ps in para_sets), default=0.0)
         retrieval_scores.append(best_p)
 
-    add("faithfulness", "term_grounding_flag_rate", ungrounded / node_count, "lower")
-    add("faithfulness", "retrieval_support_mean", sum(retrieval_scores) / max(len(retrieval_scores), 1), "higher")
+    ungrounded_rate = ungrounded / node_count
+    retrieval_mean = sum(retrieval_scores) / max(len(retrieval_scores), 1)
+    survival = (
+        (valid_section_count / expected_section_count)
+        if (expected_section_count and valid_section_count is not None)
+        else 1.0
+    )
 
-    # Coverage: top-30 keyphrase recall + section coverage
+    add("faithfulness", "term_grounding_flag_rate", ungrounded_rate, "lower")
+    add("faithfulness", "term_grounding_flag_rate_valid_only", ungrounded_rate, "lower")
+    add("faithfulness", "retrieval_support_mean", retrieval_mean * survival, "higher")
+    add("faithfulness", "retrieval_support_mean_valid_only", retrieval_mean, "higher")
+
+    # Coverage: paper-level over full document + valid-only over surviving sections' text
     word_counts = Counter(w for w in _WORD_RE.findall(source_text.lower()) if w not in _STOPWORDS)
     top_kp = [w for w, _ in word_counts.most_common(30)]
     all_label_words = _keywords(" ".join(n["label"] for n in tree))
     kp_recall = sum(1 for w in top_kp if w in all_label_words) / max(len(top_kp), 1)
     add("coverage", "keyphrase_recall_top30", kp_recall, "higher")
+    if valid_source_text:
+        v_counts = Counter(w for w in _WORD_RE.findall(valid_source_text.lower()) if w not in _STOPWORDS)
+        v_top_kp = [w for w, _ in v_counts.most_common(30)]
+        v_kp_recall = sum(1 for w in v_top_kp if w in all_label_words) / max(len(v_top_kp), 1)
+        add("coverage", "keyphrase_recall_top30_valid_only", v_kp_recall, "higher")
 
     if pdf_path and Path(pdf_path).exists():
         pdf = fitz.open(str(pdf_path))
@@ -176,7 +207,6 @@ def eval_layer2_tree(
     norm_labels = [n["label"].lower().strip() for n in tree]
     dup_rate = 1.0 - (len(set(norm_labels)) / node_count)
 
-    # Sibling overlap (Jaccard > 0.5 between siblings)
     sib_pairs = 0
     sib_overlaps = 0
     for pid, ch in children_map.items():

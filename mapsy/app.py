@@ -46,8 +46,8 @@ async def generate(
         doc_name = file.filename
         l1 = (
             eval_stage1_parsing(tmp.name, result["parsed_json"], result["elements"])
-            + eval_stage2_chapters(tmp.name, result["mindmap"], result["elements"], context_budget_chars=max_chars)
-            + eval_stage3_4_and_edges(tmp.name, result["mindmap"], result["elements"])
+            + eval_stage2_chapters(tmp.name, result["detected_sections"], result["elements"], context_budget_chars=max_chars)
+            + eval_stage3_4_and_edges(tmp.name, result["mindmap"], result["elements"], expected_sections=result["expected_sections"])
         )
         tree = mindmap_to_plain_tree(result["mindmap"]) if result["mindmap"] else []
         source_text = "\n".join(e["text"] for e in result["elements"] if e.get("text"))
