@@ -2,156 +2,31 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
-import importlib.metadata
 import json
-import os
-import platform
-import re
 import shutil
 import subprocess
-import sys
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import fitz  # PyMuPDF
-import httpx
 import yaml
 
+from bench.env import (
+    build_frozen_sections,
+    current_lock_payload,
+    env_snapshot,
+    gpu_cpu_snapshot,
+    ollama_installed_models,
+    sha256_str,
+    verify_lock,
+)
 from bench.report import generate_report
 from eval.db import connect, create_run, insert_llm_calls, insert_metrics
 from eval.run_eval import evaluate_from_artifacts, save_rep_artifacts
-from mapsy.llm import DEFAULT_CTX_LIMIT, DETECT_SECTIONS_PROMPT, OLLAMA_URL, SECTION_MINDMAP_PROMPT
 from mapsy.parser import extract_elements, parse_pdf
 from mapsy.pipeline import run_pipeline
 from mapsy.providers import get_provider
 
 BENCHMARKS_ROOT = Path("benchmarks")
-_EXCLUDE_RE = re.compile(r"\b(references|bibliography|acknowledg(e)?ments?)\b", re.IGNORECASE)
-
-
-def _sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
-def _sha256_str(s: str) -> str:
-    return _sha256_bytes(s.encode("utf-8"))
-
-
-def _git_sha() -> str:
-    try:
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    except Exception:
-        return "unknown"
-
-
-def _ollama_version() -> str:
-    try:
-        return subprocess.check_output(["ollama", "--version"], text=True).strip()
-    except Exception:
-        return "unknown"
-
-
-def _gpu_cpu_snapshot() -> dict[str, Any]:
-    snap: dict[str, Any] = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "loadavg": list(os.getloadavg()) if hasattr(os, "getloadavg") else None,
-    }
-    try:
-        out = subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=name,memory.total,memory.used,memory.free,utilization.gpu,temperature.gpu", "--format=csv,noheader"],
-            text=True,
-        ).strip()
-        snap["gpu"] = out
-    except Exception:
-        snap["gpu"] = None
-    return snap
-
-
-def _env_snapshot() -> dict[str, Any]:
-    pkgs = {}
-    for p in ("opendataloader-pdf", "pymupdf", "httpx", "pydantic", "fastapi", "pyyaml"):
-        try:
-            pkgs[p] = importlib.metadata.version(p)
-        except Exception:
-            pkgs[p] = None
-    return {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "git_sha": _git_sha(),
-        "python": sys.version.split()[0],
-        "platform": platform.platform(),
-        "ollama_version": _ollama_version(),
-        "packages": pkgs,
-        "hardware": _gpu_cpu_snapshot(),
-    }
-
-
-def _current_lock_payload(pdf_path: Path, reps: int, max_chars: int = 12000, num_ctx: int = DEFAULT_CTX_LIMIT) -> dict[str, Any]:
-    return {
-        "pipeline_git_sha": _git_sha(),
-        "prompt_hashes": {
-            "detect_sections": _sha256_str(DETECT_SECTIONS_PROMPT),
-            "section_mindmap": _sha256_str(SECTION_MINDMAP_PROMPT),
-        },
-        "temperatures": {"detect": 0.1, "map": 0.2},
-        "num_predict": {"detect": 1024, "map": 2500},
-        "num_ctx": num_ctx,
-        "max_chars": max_chars,
-        "timeout_s": {"detect": 120.0, "map": 180.0},
-        "reps": reps,
-        "pdf_path": str(pdf_path.resolve()),
-        "pdf_sha256": _sha256_bytes(pdf_path.read_bytes()),
-    }
-
-
-def _build_frozen_sections(pdf_path: Path, elements: list[dict[str, Any]]) -> dict[str, Any]:
-    """Algorithmic-only frozen sections: PyMuPDF get_toc() if present, else extractor headings. Excludes References/Acknowledgements."""
-    with fitz.open(str(pdf_path)) as pdf:
-        num_pages = len(pdf)
-        toc = pdf.get_toc()
-
-    sections: list[dict[str, Any]] = []
-    source = "pymupdf_toc"
-
-    top_toc = [(title.strip(), int(page)) for lvl, title, page in toc if lvl == 1 and title.strip()]
-    if top_toc:
-        for i, (title, start_p) in enumerate(top_toc):
-            if _EXCLUDE_RE.search(title):
-                continue
-            next_p = top_toc[i + 1][1] if i + 1 < len(top_toc) else num_pages
-            end_p = max(start_p, next_p)
-            sections.append({
-                "section_id": f"f{len(sections) + 1}",
-                "title": title,
-                "page_range": [start_p, end_p],
-            })
-    else:
-        source = "extractor_headings"
-        headings = [
-            (e["text"].strip(), int(e["page"]))
-            for e in elements
-            if e.get("text") and ("heading" in e["type"] or "title" in e["type"])
-        ]
-        for i, (title, start_p) in enumerate(headings):
-            if _EXCLUDE_RE.search(title):
-                continue
-            next_p = headings[i + 1][1] if i + 1 < len(headings) else num_pages
-            sections.append({
-                "section_id": f"f{len(sections) + 1}",
-                "title": title,
-                "page_range": [start_p, max(start_p, next_p)],
-            })
-
-    return {"source": source, "pdf": pdf_path.name, "num_pages": num_pages, "sections": sections}
-
-
-def _ollama_installed_models() -> dict[str, dict[str, Any]]:
-    try:
-        data = httpx.get(f"{OLLAMA_URL}/api/tags", timeout=10.0).json()
-        return {m["name"]: m for m in data.get("models") or []}
-    except Exception:
-        return {}
 
 
 def cmd_init(args: argparse.Namespace) -> None:
@@ -169,17 +44,17 @@ def cmd_init(args: argparse.Namespace) -> None:
     (bench_dir / "parse_cache.json").write_text(json.dumps(parsed_json, ensure_ascii=False), encoding="utf-8")
 
     elements = extract_elements(parsed_json)
-    frozen = _build_frozen_sections(pdf_path, elements)
+    frozen = build_frozen_sections(pdf_path, elements)
     frozen["parse_ms"] = round(parse_ms, 2)
     (bench_dir / "sections.frozen.json").write_text(json.dumps(frozen, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    cfg = _current_lock_payload(pdf_path, reps=args.reps)
+    cfg = current_lock_payload(pdf_path, reps=args.reps)
     (bench_dir / "config.snapshot.yaml").write_text(yaml.safe_dump(cfg, sort_keys=True), encoding="utf-8")
 
-    lock_blob = {"config": cfg, "frozen_sections_sha256": _sha256_str(json.dumps(frozen["sections"], sort_keys=True))}
-    lock_blob["lock_sha256"] = _sha256_str(json.dumps(lock_blob, sort_keys=True))
+    lock_blob = {"config": cfg, "frozen_sections_sha256": sha256_str(json.dumps(frozen["sections"], sort_keys=True))}
+    lock_blob["lock_sha256"] = sha256_str(json.dumps(lock_blob, sort_keys=True))
     (bench_dir / "benchmark.lock.json").write_text(json.dumps(lock_blob, indent=2), encoding="utf-8")
-    (bench_dir / "env.json").write_text(json.dumps(_env_snapshot(), indent=2), encoding="utf-8")
+    (bench_dir / "env.json").write_text(json.dumps(env_snapshot(), indent=2), encoding="utf-8")
 
     print(
         f"Initialized benchmark '{args.benchmark_id}' ({len(frozen['sections'])} frozen sections from {frozen['source']}, "
@@ -187,28 +62,9 @@ def cmd_init(args: argparse.Namespace) -> None:
     )
 
 
-def _verify_lock(bench_dir: Path) -> tuple[dict[str, Any], dict[str, Any]]:
-    lock_file = bench_dir / "benchmark.lock.json"
-    if not lock_file.exists():
-        raise SystemExit(f"Benchmark not initialized: missing {lock_file}. Run `bench init` first.")
-    lock = json.loads(lock_file.read_text(encoding="utf-8"))
-    expected = lock["config"]
-    current = _current_lock_payload(
-        Path(expected["pdf_path"]),
-        reps=int(expected["reps"]),
-        max_chars=int(expected["max_chars"]),
-        num_ctx=int(expected["num_ctx"]),
-    )
-    mismatches = [k for k in expected if expected[k] != current.get(k)]
-    if mismatches:
-        details = "\n".join(f"  - {k}: locked={expected[k]} vs current={current.get(k)}" for k in mismatches)
-        raise SystemExit(f"LOCK MISMATCH — refusing to run under '{bench_dir.name}':\n{details}")
-    return lock, expected
-
-
 def cmd_run(args: argparse.Namespace) -> None:
     bench_dir = BENCHMARKS_ROOT / args.benchmark_id
-    _lock, cfg = _verify_lock(bench_dir)
+    _lock, cfg = verify_lock(bench_dir)
 
     catalog = yaml.safe_load(args.models_file.read_text(encoding="utf-8")) or {}
     models = catalog.get("models") or {}
@@ -227,7 +83,7 @@ def cmd_run(args: argparse.Namespace) -> None:
     was_preinstalled = True
     ollama_meta: dict[str, Any] = {}
     if provider_name == "ollama":
-        installed = _ollama_installed_models()
+        installed = ollama_installed_models()
         was_preinstalled = model_id in installed
         if not was_preinstalled:
             need_gb = float(mspec.get("size_gb") or 5.0)
@@ -244,17 +100,12 @@ def cmd_run(args: argparse.Namespace) -> None:
                 (mdir / "model.json").write_text(json.dumps(model_rec, indent=2), encoding="utf-8")
                 print(f"Model pull failed (logged): {model_rec['failure_reason']}")
                 return
-            installed = _ollama_installed_models()
+            installed = ollama_installed_models()
         ollama_meta = installed.get(model_id, {})
 
-    gpu_before = _gpu_cpu_snapshot()
-    provider = get_provider(
-        provider_name,
-        base_url=mspec.get("base_url"),
-        api_key_env=mspec.get("api_key_env"),
-    )
+    gpu_before = gpu_cpu_snapshot()
+    provider = get_provider(provider_name, base_url=mspec.get("base_url"), api_key_env=mspec.get("api_key_env"))
 
-    # Warm-up call (excluded from latency & metrics)
     print(f"Warming up {args.model} ({model_id})...", flush=True)
     warm = provider.generate(
         [{"role": "user", "content": "Return empty JSON object {}."}],
@@ -266,8 +117,8 @@ def cmd_run(args: argparse.Namespace) -> None:
             "tag": model_id, "digest": ollama_meta.get("digest"), "size_bytes": ollama_meta.get("size"),
             "quantization": mspec.get("quantization") or (ollama_meta.get("details") or {}).get("quantization_level"),
             "was_preinstalled": was_preinstalled, "status": "failed",
-            "failure_reason": f"warmup failed: {warm.error}", "env": _env_snapshot(),
-            "gpu_before": gpu_before, "gpu_after": _gpu_cpu_snapshot(),
+            "failure_reason": f"warmup failed: {warm.error}", "env": env_snapshot(),
+            "gpu_before": gpu_before, "gpu_after": gpu_cpu_snapshot(),
         }
         (mdir / "model.json").write_text(json.dumps(model_rec, indent=2), encoding="utf-8")
         print(f"Model warm-up failed (logged, exiting cleanly): {warm.error}")
@@ -303,32 +154,17 @@ def cmd_run(args: argparse.Namespace) -> None:
                     frozen_sections=use_frozen,
                 )
                 save_rep_artifacts(
-                    rdir,
-                    pdf_path,
-                    res,
-                    parse_ms=parse_ms,
-                    page_count=page_count,
-                    reference_sections=frozen_sections,
-                    input_cost_per_1m=in_price,
-                    output_cost_per_1m=out_price,
-                    max_chars=int(cfg["max_chars"]),
-                    write_parsed=False,  # reuse benchmark root parse_cache.json
+                    rdir, pdf_path, res, parse_ms=parse_ms, page_count=page_count,
+                    reference_sections=frozen_sections, input_cost_per_1m=in_price,
+                    output_cost_per_1m=out_price, max_chars=int(cfg["max_chars"]), write_parsed=False,
                 )
                 metrics, calls, _meta = evaluate_from_artifacts(rdir, parsed_json_override=parsed_json)
-
                 with connect() as conn:
                     rid = create_run(
-                        conn,
-                        system="Mapsy",
-                        config_hash=res["config_hash"],
+                        conn, system="Mapsy", config_hash=res["config_hash"],
                         model_versions={"generator": model_id, "provider": provider_name, "parser": "opendataloader-pdf-local"},
-                        document_set=args.benchmark_id,
-                        notes=f"bench {args.benchmark_id} {args.model} {mode} rep{rep}",
-                        benchmark_id=args.benchmark_id,
-                        model=args.model,
-                        mode=mode,
-                        rep=rep,
-                        artifact_dir=str(rdir.resolve()),
+                        document_set=args.benchmark_id, notes=f"bench {args.benchmark_id} {args.model} {mode} rep{rep}",
+                        benchmark_id=args.benchmark_id, model=args.model, mode=mode, rep=rep, artifact_dir=str(rdir.resolve()),
                     )
                     insert_llm_calls(conn, rid, calls)
                     insert_metrics(conn, rid, metrics)
@@ -341,33 +177,22 @@ def cmd_run(args: argparse.Namespace) -> None:
                 )
                 print(f"Rep failed (logged, continuing): {exc}", flush=True)
 
-    gpu_after = _gpu_cpu_snapshot()
     model_rec = {
-        "slug": args.model,
-        "provider": provider_name,
-        "model_id": model_id,
-        "tag": model_id,
-        "digest": ollama_meta.get("digest"),
-        "size_bytes": ollama_meta.get("size"),
+        "slug": args.model, "provider": provider_name, "model_id": model_id, "tag": model_id,
+        "digest": ollama_meta.get("digest"), "size_bytes": ollama_meta.get("size"),
         "quantization": mspec.get("quantization") or (ollama_meta.get("details") or {}).get("quantization_level"),
-        "input_price_per_1m": in_price,
-        "output_price_per_1m": out_price,
-        "was_preinstalled": was_preinstalled,
-        "status": "ok" if all_reps_ok else "partial",
-        "env": _env_snapshot(),
-        "gpu_before": gpu_before,
-        "gpu_after": gpu_after,
+        "input_price_per_1m": in_price, "output_price_per_1m": out_price,
+        "was_preinstalled": was_preinstalled, "status": "ok" if all_reps_ok else "partial",
+        "env": env_snapshot(), "gpu_before": gpu_before, "gpu_after": gpu_cpu_snapshot(),
     }
     (mdir / "model.json").write_text(json.dumps(model_rec, indent=2), encoding="utf-8")
 
-    # Record run order
     order_file = bench_dir / "run_order.json"
     order = json.loads(order_file.read_text(encoding="utf-8")) if order_file.exists() else []
     if args.model not in order:
         order.append(args.model)
         order_file.write_text(json.dumps(order, indent=2), encoding="utf-8")
 
-    # Safe cleanup
     if args.cleanup and provider_name == "ollama" and not was_preinstalled:
         every_rep_written = all(
             (mdir / m / f"rep{r}" / "metrics.json").exists() for m in ("mode_a", "mode_b") for r in range(1, reps + 1)
