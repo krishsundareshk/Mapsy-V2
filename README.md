@@ -1,6 +1,17 @@
-# MAPSY — Topic-wise Mind Map Generator & 3-Layer Evaluation Dashboard
+# MAPSY — Section/Chapter-wise Mind Map Generator & 3-Layer Evaluation Framework
 
-Baseline single-call PDF-to-mindmap pipeline (`opendataloader-pdf` → Ollama → Cytoscape.js) with edge explanations and a 3-layer evaluation framework + web dashboard.
+## Repository Structure
+
+```text
+MAPSY/
+├── mapsy/          # Core pipeline & web UI (opendataloader-pdf, BERTopic, Ollama/hosted providers, Cytoscape UI)
+├── eval/           # 3-layer evaluation framework, SQLite DB (eval.db), & FastAPI dashboard
+├── bench/          # One-model-per-invocation benchmark CLI (init / run / status / report)
+├── data/           # Sample input PDFs (attention.pdf)
+├── results/        # Saved experiment summaries (json_vs_markdown_summary.csv) & run artifacts (runs/)
+├── models.yaml     # Model catalog (pinned Ollama tags & hosted pricing)
+└── requirements.txt
+```
 
 ## Setup
 
@@ -9,44 +20,21 @@ python3 -m venv --system-site-packages .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Make sure Ollama is running locally (default model: `llama3.2:3b`, fits 8GB VRAM):
+## Quick Commands
 
 ```bash
-ollama list
-```
+# 1. Start MAPSY Mind Map UI (http://localhost:8000)
+.venv/bin/python -m uvicorn mapsy.app:app --port 8000
 
-## 1. Run the MAPSY Baseline App
+# 2. Start 3-Layer Evaluation Dashboard (http://localhost:8001)
+.venv/bin/python -m uvicorn eval.dashboard:app --port 8001
 
-```bash
-.venv/bin/uvicorn mapsy.app:app --reload --port 8000
-```
+# 3. Run Evaluation (JSON or Markdown mode)
+.venv/bin/python -m eval.run_eval run data/attention.pdf --model qwen2.5:7b-instruct-q4_K_M --input-format markdown
 
-Open `http://localhost:8000`, upload a PDF, switch topics in the left sidebar, and click any **edge** to inspect its relationship explanation and cited paragraphs.
+# 4. Recompute deterministic metrics from saved artifacts (0 LLM calls)
+.venv/bin/python -m eval.run_eval rerun results/runs/<run_folder>/attention
 
-## 2. Run Evaluation (CLI)
-
-Evaluate a single PDF or a folder of PDFs (batches `opendataloader-pdf` in one JVM call) and write results to `eval/eval.db`:
-
-```bash
-.venv/bin/python -m eval.run_eval run path/to/papers/ --model llama3.2:3b --doc-set baseline --mark-best
-```
-
-Import a NotebookLM export (`.md`, `.opml`/`.xml`, or `.json`) for Layer 2 head-to-head comparison:
-
-```bash
-.venv/bin/python -m eval.run_eval import-nlm path/to/export.md path/to/paper.pdf --doc-set baseline
-```
-
-## 3. Open the Evaluation Dashboard
-
-```bash
-.venv/bin/uvicorn eval.dashboard:app --reload --port 8001
-```
-
-Open `http://localhost:8001` to inspect Run Overview (gate status + vs. previous best), Layer 1 (pipeline diagnostics & lowest-agreement pages), Layer 2 (Mapsy vs. NotebookLM with bootstrap 95% CIs, win/tie/loss, and node counts), and Layer 3 (tokens, cost, latency, reliability, scaling plot, and raw LLM call log).
-
-## 4. Run Self-Checks
-
-```bash
+# 5. Run self-checks
 .venv/bin/python -m eval.test_eval
 ```

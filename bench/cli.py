@@ -417,7 +417,7 @@ def main() -> None:
 
     p_init = sub.add_parser("init", help="Initialize benchmark lock, cached parse, and frozen sections")
     p_init.add_argument("--benchmark-id", required=True)
-    p_init.add_argument("--pdf", type=Path, default=Path("attention.pdf"))
+    p_init.add_argument("--pdf", type=Path, default=Path("data/attention.pdf"))
     p_init.add_argument("--reps", type=int, default=3)
     p_init.add_argument("--force", action="store_true")
 
