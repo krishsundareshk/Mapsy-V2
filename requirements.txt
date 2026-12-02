@@ -5,3 +5,6 @@ uvicorn
 python-multipart
 pydantic
 httpx
+pyyaml
+bertopic
+sentence-transformers
