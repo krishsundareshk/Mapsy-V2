@@ -71,19 +71,31 @@ def _is_diagram_token(txt: str) -> bool:
     return len(txt) < 28 and len(words) <= 3 and not txt.endswith((".", "?", "!"))
 
 
-def parse_pdf_markdown(pdf_path: str | Path) -> tuple[str, float]:
-    """Parse a single PDF into page-delimited Markdown via opendataloader-pdf."""
+def parse_pdf_markdown(
+    pdf_path: str | Path,
+    parse_mode: str = "local",
+    hybrid_url: str | None = None,
+) -> tuple[str, float]:
+    """Parse a single PDF into page-delimited Markdown via opendataloader-pdf (local or hybrid)."""
     p = Path(pdf_path).resolve()
     t0 = time.perf_counter()
     md_text = ""
+    kwargs: dict[str, Any] = {
+        "input_path": [str(p)],
+        "format": "markdown",
+        "markdown_page_separator": f"\n{_PAGE_SEP}\n",
+        "quiet": True,
+    }
+    if parse_mode == "hybrid":
+        # shortcut: uses hybrid_fallback=True so offline machines degrade cleanly if no Docling backend is running
+        kwargs["hybrid"] = "docling-fast"
+        kwargs["hybrid_fallback"] = True
+        if hybrid_url:
+            kwargs["hybrid_url"] = hybrid_url
+
     with tempfile.TemporaryDirectory(prefix="mapsy_odl_md_") as tmp_dir:
-        opendataloader_pdf.convert(
-            input_path=[str(p)],
-            output_dir=tmp_dir,
-            format="markdown",
-            markdown_page_separator=f"\n{_PAGE_SEP}\n",
-            quiet=True,
-        )
+        kwargs["output_dir"] = tmp_dir
+        opendataloader_pdf.convert(**kwargs)
         out_dir = Path(tmp_dir)
         candidate = out_dir / f"{p.stem}.md"
         if not candidate.exists():
