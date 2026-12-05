@@ -39,7 +39,8 @@ CREATE TABLE IF NOT EXISTS sections (
     page_end INTEGER NOT NULL,
     strategy TEXT NOT NULL,
     is_boilerplate INTEGER NOT NULL DEFAULT 0,
-    kev_boilerplate_prob REAL
+    kev_boilerplate_prob REAL,
+    global_role TEXT DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS nodes (
@@ -64,10 +65,23 @@ CREATE TABLE IF NOT EXISTS edges (
     cited_paragraph_ids_json TEXT NOT NULL DEFAULT '[]'
 );
 
+CREATE TABLE IF NOT EXISTS cross_links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    doc_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+    source_section_id TEXT NOT NULL,
+    source_node_id TEXT NOT NULL,
+    target_section_id TEXT NOT NULL,
+    target_section_title TEXT NOT NULL,
+    target_node_id TEXT NOT NULL,
+    target_label TEXT NOT NULL,
+    similarity REAL NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_paragraphs_doc ON paragraphs(doc_id, para_id);
 CREATE INDEX IF NOT EXISTS idx_sections_doc ON sections(doc_id);
 CREATE INDEX IF NOT EXISTS idx_nodes_sec ON nodes(section_db_id);
 CREATE INDEX IF NOT EXISTS idx_edges_sec ON edges(section_db_id);
+CREATE INDEX IF NOT EXISTS idx_xlinks_doc ON cross_links(doc_id, source_node_id);
 """
 
 
@@ -76,6 +90,9 @@ def connect_graph_db(db_path: str | Path = DEFAULT_GRAPH_DB) -> sqlite3.Connecti
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.executescript(SCHEMA)
+    existing = {r["name"] for r in conn.execute("PRAGMA table_info(sections)").fetchall()}
+    if "global_role" not in existing:
+        conn.execute("ALTER TABLE sections ADD COLUMN global_role TEXT DEFAULT ''")
     return conn
 
 
@@ -84,6 +101,7 @@ def save_document_graph(
     ingest: dict[str, Any],
     mindmap: dict[str, Any],
     all_sections: list[dict[str, Any]] | None = None,
+    cross_links: list[dict[str, Any]] | None = None,
 ) -> int:
     """Persist a full document (metadata, route, paragraphs, sections, nodes, edges) transactionally."""
     now = datetime.now(timezone.utc).isoformat()
@@ -119,14 +137,15 @@ def save_document_graph(
         pr = s.get("page_range") or [1, 1]
         p_start, p_end = int(pr[0]), int(pr[-1])
         is_boiler = 1 if s.get("is_boilerplate") else 0
+        mm_sec = mm_by_sid.get(sid)
+        global_role = str((mm_sec or {}).get("global_role") or "")
         scur = conn.execute(
-            """INSERT INTO sections (doc_id, section_id, title, page_start, page_end, strategy, is_boilerplate, kev_boilerplate_prob)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (doc_id, sid, str(s.get("title", "Section")), p_start, p_end, strategy, is_boiler, s.get("kev_boilerplate_prob")),
+            """INSERT INTO sections (doc_id, section_id, title, page_start, page_end, strategy, is_boilerplate, kev_boilerplate_prob, global_role)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (doc_id, sid, str(s.get("title", "Section")), p_start, p_end, strategy, is_boiler, s.get("kev_boilerplate_prob"), global_role),
         )
         sec_db_id = int(scur.lastrowid)
 
-        mm_sec = mm_by_sid.get(sid)
         if not mm_sec or is_boiler:
             continue
 
@@ -160,6 +179,26 @@ def save_document_graph(
                     json.dumps(e.get("cited_paragraph_ids") or []),
                 )
                 for e in (mm_sec.get("edges") or [])
+            ],
+        )
+
+    if cross_links:
+        conn.executemany(
+            """INSERT INTO cross_links
+               (doc_id, source_section_id, source_node_id, target_section_id, target_section_title, target_node_id, target_label, similarity)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+            [
+                (
+                    doc_id,
+                    xl["source_section_id"],
+                    xl["source_node_id"],
+                    xl["target_section_id"],
+                    xl["target_section_title"],
+                    xl["target_node_id"],
+                    xl["target_label"],
+                    float(xl["similarity"]),
+                )
+                for xl in cross_links
             ],
         )
 
@@ -207,9 +246,14 @@ def load_document_graph(conn: sqlite3.Connection, doc_id: int) -> dict[str, Any]
             "strategy": s["strategy"],
             "is_boilerplate": bool(s["is_boilerplate"]),
             "kev_boilerplate_prob": s["kev_boilerplate_prob"],
+            "global_role": s["global_role"] or "",
             "nodes": nodes,
             "edges": edges,
         })
+
+    cross_links_out = [
+        dict(r) for r in conn.execute("SELECT * FROM cross_links WHERE doc_id = ? ORDER BY similarity DESC", (doc_id,)).fetchall()
+    ]
 
     return {
         "doc_id": doc["id"],
@@ -220,4 +264,5 @@ def load_document_graph(conn: sqlite3.Connection, doc_id: int) -> dict[str, Any]
         "route": json.loads(doc["route_json"]),
         "paragraphs": paras,
         "sections": sections_out,
+        "cross_links": cross_links_out,
     }

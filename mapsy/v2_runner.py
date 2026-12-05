@@ -15,7 +15,7 @@ from mapsy.ingest import ingest_document
 from mapsy.orchestrator import orchestrate_single_llm_call
 from mapsy.renderer import render_document_html_pages
 from mapsy.router_kev import DEFAULT_KEV_URL
-from mapsy.segmenter import segment_and_build_skeleton
+from mapsy.segmenter import compute_cross_links, segment_and_build_skeleton
 
 
 def run_v2(
@@ -46,13 +46,15 @@ def run_v2(
     llm_call["document"] = p.name
     print(
         f"      LLM call: in={llm_call['input_tokens']} out={llm_call['output_tokens']} "
-        f"latency={llm_call['latency_ms']:.0f}ms valid={llm_call['output_valid']} fin={llm_call['finish_reason']}",
+        f"latency={llm_call['latency_ms']:.0f}ms valid={llm_call['output_valid']} "
+        f"fin={llm_call['finish_reason']} fallback_edges={llm_call.get('fallback_edges', 0)}/{llm_call.get('total_edges', 0)}",
         flush=True,
     )
 
-    print(f"[4/5] Writing graph to SQLite DB ({graph_db_path}) & rendering per-section HTML pages...", flush=True)
+    cross_links = compute_cross_links(mindmap)
+    print(f"[4/5] Writing graph + {len(cross_links)} global cross-links to SQLite DB & rendering HTML pages...", flush=True)
     with connect_graph_db(graph_db_path) as gconn:
-        doc_id = save_document_graph(gconn, ingest, mindmap, all_sections=seg["all_sections"])
+        doc_id = save_document_graph(gconn, ingest, mindmap, all_sections=seg["all_sections"], cross_links=cross_links)
     out_dir = Path(html_out_dir) if html_out_dir else (Path("results/rendered_maps") / p.stem)
     html_files = render_document_html_pages(doc_id, out_dir, db_path=graph_db_path)
 
@@ -66,6 +68,11 @@ def run_v2(
         + eval_stage2_chapters(p, kept_sections_meta, elements)
         + eval_stage3_4_and_edges(p, mindmap, elements, expected_sections=kept_sections_meta)
     )
+    l1.append({
+        "document": p.name, "layer": 1, "stage": "edge_quality", "scope": "edge",
+        "name": "fallback_edge_rate", "direction": "lower", "tier": "core",
+        "needs_reference": False, "role": "gate", "value": llm_call.get("fallback_edge_rate", 0.0), "meta": {},
+    })
     tree = mindmap_to_plain_tree(mindmap)
     source_text = "\n".join(e["text"] for e in elements if e.get("text"))
     l2 = eval_layer2_tree(

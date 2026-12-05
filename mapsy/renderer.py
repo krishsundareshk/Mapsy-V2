@@ -28,6 +28,14 @@ _SECTION_HTML = """<!DOCTYPE html>
     header a { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; }
     header h1 { font-size: 16px; font-weight: 700; color: #f8fafc; }
     .pill { background: #1e293b; color: #94a3b8; padding: 3px 9px; border-radius: 999px; font-size: 11px; }
+    .global-bar { display: flex; align-items: center; gap: 12px; padding: 8px 20px; background: #111c33; border-bottom: 1px solid #1e293b; font-size: 12.5px; color: #cbd5e1; }
+    .global-bar .g-tag { background: #312e81; color: #c7d2fe; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+    .global-bar .nav { margin-left: auto; display: flex; gap: 8px; white-space: nowrap; }
+    .global-bar .nav a { color: #38bdf8; text-decoration: none; font-size: 12px; background: #1e293b; padding: 3px 9px; border-radius: 6px; border: 1px solid #334155; }
+    .global-bar .nav a:hover { border-color: #38bdf8; }
+    .xlink-badge { fill: #f59e0b; font-size: 10px; font-weight: 700; pointer-events: none; }
+    .xlink-item { display: block; text-decoration: none; color: #e2e8f0; background: #0b1120; border: 1px solid #334155; border-left: 3px solid #f59e0b; padding: 7px 10px; margin-top: 6px; border-radius: 5px; font-size: 12px; }
+    .xlink-item:hover { border-color: #38bdf8; }
     .controls { margin-left: auto; display: flex; gap: 8px; }
     button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
     button:hover { border-color: #38bdf8; color: #38bdf8; }
@@ -65,6 +73,11 @@ _SECTION_HTML = """<!DOCTYPE html>
       <button onclick="fitView()">Fit</button>
     </div>
   </header>
+  <div class="global-bar">
+    <span class="g-tag">Global Context</span>
+    <span>__GLOBAL_ROLE__</span>
+    <div class="nav">__NAV_LINKS__</div>
+  </div>
   <main>
     <div id="canvasWrap"><svg id="svg"><g id="viewport"></g></svg></div>
     <aside id="drawer">
@@ -166,11 +179,18 @@ _SECTION_HTML = """<!DOCTYPE html>
         rect.setAttribute('x', c.x); rect.setAttribute('y', c.y);
         rect.setAttribute('width', c.width); rect.setAttribute('height', c.height);
         rect.setAttribute('class', `node-rect node-d${Math.min(n.depth, 2)}`);
+        const xlinks = (DATA.cross_links || {})[n.id] || [];
         rect.onclick = () => {
+          const xhtml = xlinks.length ? (
+            '<div style="margin-top:10px;"><span class="tag" style="background:#b45309;">RELATED GLOBALLY</span>' +
+            xlinks.map(xl => `<a class="xlink-item" href="${esc(xl.href)}"><strong>${esc(xl.target_label)}</strong><div class="muted">in ${esc(xl.target_section_title)} (sim ${xl.similarity}) ↗</div></a>`).join('') +
+            '</div>'
+          ) : '';
           document.getElementById('inspector').innerHTML = `
             <div class="card">
               <span class="tag">NODE · depth ${n.depth}</span>
               <div><strong>${esc(n.label)}</strong></div>
+              ${xhtml}
               ${renderCitations(n.cited_paragraph_ids)}
             </div>`;
         };
@@ -179,6 +199,14 @@ _SECTION_HTML = """<!DOCTYPE html>
         txt.setAttribute('class', 'node-text');
         txt.textContent = n.label.length > 32 ? n.label.slice(0, 30) + '…' : n.label;
         g.appendChild(rect); g.appendChild(txt);
+        if (xlinks.length) {
+          const b = document.createElementNS(NS, 'text');
+          b.setAttribute('x', c.x + c.width - 8); b.setAttribute('y', c.y + 12);
+          b.setAttribute('text-anchor', 'end');
+          b.setAttribute('class', 'xlink-badge');
+          b.textContent = `↗${xlinks.length}`;
+          g.appendChild(b);
+        }
         vp.appendChild(g);
       });
       fitView();
@@ -213,20 +241,43 @@ def render_document_html_pages(
     written: list[Path] = []
     cards_html: list[str] = []
 
-    kept_idx = 0
-    for sec in doc["sections"]:
-        if sec["is_boilerplate"] or not sec["nodes"]:
+    kept_sections = [s for s in doc["sections"] if not s["is_boilerplate"] and s["nodes"]]
+    sid_to_fname = {s["section_id"]: f"{i:02d}_{_slug(s['title'])}.html" for i, s in enumerate(kept_sections, 1)}
+
+    # Index cross-links by source_node_id with resolved target href
+    xlinks_by_node: dict[str, list[dict[str, Any]]] = {}
+    for xl in doc.get("cross_links") or []:
+        href = sid_to_fname.get(xl["target_section_id"])
+        if not href:
             continue
-        kept_idx += 1
-        fname = f"{kept_idx:02d}_{_slug(sec['title'])}.html"
+        xlinks_by_node.setdefault(xl["source_node_id"], []).append({
+            "target_section_title": xl["target_section_title"],
+            "target_label": xl["target_label"],
+            "similarity": xl["similarity"],
+            "href": href,
+        })
+
+    for idx, sec in enumerate(kept_sections):
+        kept_idx = idx + 1
+        fname = sid_to_fname[sec["section_id"]]
         fpath = out / fname
+
+        nav_parts = []
+        if idx > 0:
+            prev_s = kept_sections[idx - 1]
+            nav_parts.append(f'<a href="{sid_to_fname[prev_s["section_id"]]}">← {html.escape(prev_s["title"])}</a>')
+        if idx + 1 < len(kept_sections):
+            next_s = kept_sections[idx + 1]
+            nav_parts.append(f'<a href="{sid_to_fname[next_s["section_id"]]}">{html.escape(next_s["title"])} →</a>')
 
         cited_ids = {cid for n in sec["nodes"] for cid in n["cited_paragraph_ids"]} | {
             cid for e in sec["edges"] for cid in e["cited_paragraph_ids"]
         }
+        sec_xlinks = {n["id"]: xlinks_by_node[n["id"]] for n in sec["nodes"] if n["id"] in xlinks_by_node}
         payload = {
             "nodes": sec["nodes"],
             "edges": sec["edges"],
+            "cross_links": sec_xlinks,
             "paragraphs": {cid: doc["paragraphs"][cid] for cid in cited_ids if cid in doc["paragraphs"]},
         }
         page_html = (
@@ -235,13 +286,16 @@ def render_document_html_pages(
             .replace("__DOC__", html.escape(doc["file_name"]))
             .replace("__PAGES__", f"{sec['page_range'][0]}–{sec['page_range'][1]}")
             .replace("__COUNTS__", f"{len(sec['nodes'])} nodes · {len(sec['edges'])} edges")
+            .replace("__GLOBAL_ROLE__", html.escape(sec.get("global_role") or f"Section {kept_idx} of {len(kept_sections)}"))
+            .replace("__NAV_LINKS__", "".join(nav_parts))
             .replace("__PAYLOAD__", json.dumps(payload, ensure_ascii=False))
         )
         fpath.write_text(page_html, encoding="utf-8")
         written.append(fpath)
         cards_html.append(
             f'<a class="card" href="{fname}"><h3>{kept_idx}. {html.escape(sec["title"])}</h3>'
-            f'<div class="meta">Pages {sec["page_range"][0]}–{sec["page_range"][1]} · {len(sec["nodes"])} nodes · {len(sec["edges"])} edges</div></a>'
+            f'<div class="meta">Pages {sec["page_range"][0]}–{sec["page_range"][1]} · {len(sec["nodes"])} nodes · {len(sec["edges"])} edges</div>'
+            f'<div class="meta" style="margin-top:6px;color:#cbd5e1;">{html.escape(sec.get("global_role") or "")}</div></a>'
         )
 
     index_html = f"""<!DOCTYPE html>

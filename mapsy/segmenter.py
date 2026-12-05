@@ -126,12 +126,47 @@ def _anchor_toc_and_headings(
     return sections
 
 
+_GENERIC_UNIGRAMS = {
+    "model", "models", "different", "values", "value", "using", "used", "results", "result",
+    "table", "figure", "section", "paper", "work", "number", "example", "method", "methods",
+    "approach", "system", "systems", "based", "given", "shown", "large", "small", "first",
+    "second", "single", "multiple", "similar", "higher", "lower", "better", "simple", "order",
+    "case", "cases", "form", "set", "type", "types", "time", "step", "steps", "part", "level",
+}
+
+
+def _mmr_select(
+    candidates: list[str],
+    c_embs: np.ndarray,
+    sec_centroid: np.ndarray,
+    k: int,
+    lam: float = 0.72,
+) -> list[int]:
+    """Maximal Marginal Relevance: pick k concepts that are both central to the section and diverse."""
+    if len(candidates) <= k:
+        return list(range(len(candidates)))
+    rel = c_embs @ sec_centroid
+    sim_cc = c_embs @ c_embs.T
+    selected: list[int] = [int(np.argmax(rel))]
+    remaining = set(range(len(candidates))) - set(selected)
+    while len(selected) < k and remaining:
+        best_i, best_score = -1, -1e9
+        for i in remaining:
+            max_sim = max(float(sim_cc[i, j]) for j in selected)
+            score = lam * float(rel[i]) - (1.0 - lam) * max_sim
+            if score > best_score:
+                best_score, best_i = score, i
+        selected.append(best_i)
+        remaining.remove(best_i)
+    return selected
+
+
 def _build_concept_skeleton(
     section: dict[str, Any],
     embedder: SentenceTransformer,
     max_concepts: int = 8,
 ) -> dict[str, Any]:
-    """Concept-Graph Clustering: extract key noun/n-gram concepts + build a 2-level tree with exact paragraph citations."""
+    """Concept-Graph Clustering: extract crisp 2-3 gram / domain concepts with MMR diversity + exact paragraph citations."""
     paras = section["paragraphs"]
     texts = [p["text"] for p in paras]
     sub_headings = [
@@ -140,42 +175,80 @@ def _build_concept_skeleton(
         if e["type"] == "heading" and _norm_title(e["text"]) != _norm_title(section["title"]) and "=" not in e["text"]
     ]
 
-    # 1. Extract top candidate phrases via TF-IDF (1-3 grams)
-    vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 3), max_features=80, token_pattern=r"(?u)\b[A-Za-z][A-Za-z0-9\-]{2,}\b")
+    # 1a. Multi-word phrases (2-3 grams) first
+    phrase_terms: list[str] = []
     try:
-        X = vec.fit_transform(texts)
-        terms = vec.get_feature_names_out()
-        scores = np.asarray(X.sum(axis=0)).ravel()
-        ranked_terms = [terms[i] for i in np.argsort(scores)[::-1]]
+        vec_ng = TfidfVectorizer(
+            stop_words="english", ngram_range=(2, 3), max_features=80,
+            token_pattern=r"(?u)\b[A-Za-z][A-Za-z0-9\-]{2,}\b",
+        )
+        X_ng = vec_ng.fit_transform(texts)
+        f_ng = vec_ng.get_feature_names_out()
+        s_ng = np.asarray(X_ng.sum(axis=0)).ravel()
+        phrase_terms = [f_ng[i] for i in np.argsort(s_ng)[::-1]]
     except ValueError:
-        ranked_terms = []
+        pass
 
-    # Deduplicate overlapping substrings & prefer subheadings + crisp 1-3 word concepts
-    candidates: list[str] = []
+    # 1b. Domain/proper unigrams as secondary fallback (filter generic words)
+    uni_terms: list[str] = []
+    try:
+        vec_u = TfidfVectorizer(
+            stop_words="english", ngram_range=(1, 1), max_features=60,
+            token_pattern=r"(?u)\b[A-Za-z][A-Za-z0-9\-]{3,}\b",
+        )
+        X_u = vec_u.fit_transform(texts)
+        f_u = vec_u.get_feature_names_out()
+        s_u = np.asarray(X_u.sum(axis=0)).ravel()
+        raw_joined = " ".join(texts)
+        for i in np.argsort(s_u)[::-1]:
+            w = f_u[i]
+            if w.lower() in _GENERIC_UNIGRAMS:
+                continue
+            # Keep acronyms/capitalized domain terms or long technical terms (>=8 chars)
+            if len(w) >= 8 or re.search(rf"\b[A-Z][A-Za-z0-9\-]*{re.escape(w[1:])}\b", raw_joined):
+                uni_terms.append(w)
+    except ValueError:
+        pass
+
+    # Assemble deduplicated candidate pool (subheadings + 2-3 grams + domain unigrams)
+    pool: list[str] = []
+    sec_norm = _norm_title(section["title"])
+
+    def _add_cand(raw: str) -> None:
+        clean = raw.strip(".,;:() ")
+        if not (3 <= len(clean) <= 60):
+            return
+        low = clean.lower()
+        if _norm_title(clean) == sec_norm:
+            return
+        if any(low == c.lower() or low in c.lower() or c.lower() in low for c in pool):
+            return
+        pool.append(clean.title() if clean.islower() else clean)
+
     for sh in sub_headings[:5]:
-        if 3 <= len(sh) <= 60:
-            candidates.append(sh)
-    for term in ranked_terms:
-        if len(candidates) >= max_concepts + 4:
+        _add_cand(sh)
+    for t in phrase_terms:
+        if len(pool) >= max_concepts * 3:
             break
-        low = term.lower()
-        if any(low in c.lower() or c.lower() in low for c in candidates):
-            continue
-        candidates.append(term.title() if term.islower() else term)
+        _add_cand(t)
+    for t in uni_terms:
+        if len(pool) >= max_concepts * 3:
+            break
+        _add_cand(t)
 
-    candidates = candidates[:max_concepts]
-    if len(candidates) < 3:
-        # Guarantee at least 3 child concepts using top paragraph openings
+    if len(pool) < 3:
         for p in paras[:4]:
-            snippet = " ".join(p["text"].split()[:4]).strip(".,;:")
-            if snippet and snippet not in candidates:
-                candidates.append(snippet)
-            if len(candidates) >= 4:
-                break
+            _add_cand(" ".join(p["text"].split()[:4]))
 
-    # 2. Ground every concept to its best-matching paragraph(s) & representative sentence via embeddings
+    # 2. Embed paragraphs & candidate pool; use MMR to select diverse, central concepts
     p_embs = embedder.encode(texts, show_progress_bar=False, normalize_embeddings=True)
-    c_embs = embedder.encode(candidates, show_progress_bar=False, normalize_embeddings=True)
+    sec_centroid = np.mean(p_embs, axis=0)
+    sec_centroid = sec_centroid / max(float(np.linalg.norm(sec_centroid)), 1e-9)
+
+    pool_embs = embedder.encode(pool, show_progress_bar=False, normalize_embeddings=True)
+    chosen_idx = _mmr_select(pool, pool_embs, sec_centroid, k=min(max_concepts, len(pool)))
+    candidates = [pool[i] for i in chosen_idx]
+    c_embs = pool_embs[chosen_idx]
     sim_cp = c_embs @ p_embs.T  # (n_concepts, n_paras)
 
     # 3. Cluster concepts into 2-level hierarchy (3-4 depth-1 branches, rest depth-2 under closest branch)
@@ -332,3 +405,49 @@ def segment_and_build_skeleton(
             "total": round((time.perf_counter() - t0) * 1000.0, 2),
         },
     }
+
+
+def compute_cross_links(
+    mindmap: dict[str, Any],
+    embedding_model_name: str = "all-MiniLM-L6-v2",
+    threshold: float = 0.68,
+    max_per_node: int = 2,
+) -> list[dict[str, Any]]:
+    """Compute cross-section semantic node links across all sections (zero LLM calls)."""
+    entries: list[dict[str, Any]] = []
+    for sec in mindmap.get("sections") or []:
+        for n in sec.get("nodes") or []:
+            if int(n.get("depth") or 0) == 0:
+                continue
+            entries.append({
+                "section_id": sec["section_id"],
+                "section_title": sec["title"],
+                "node_id": n["id"],
+                "label": n["label"],
+            })
+    if len(entries) < 2:
+        return []
+
+    embedder = SentenceTransformer(embedding_model_name, device="cpu")
+    embs = embedder.encode([e["label"] for e in entries], show_progress_bar=False, normalize_embeddings=True)
+    sim = embs @ embs.T
+
+    links: list[dict[str, Any]] = []
+    for i, src in enumerate(entries):
+        cands = [
+            (float(sim[i, j]), entries[j])
+            for j in range(len(entries))
+            if entries[j]["section_id"] != src["section_id"] and float(sim[i, j]) >= threshold
+        ]
+        cands.sort(key=lambda x: x[0], reverse=True)
+        for score, tgt in cands[:max_per_node]:
+            links.append({
+                "source_section_id": src["section_id"],
+                "source_node_id": src["node_id"],
+                "target_section_id": tgt["section_id"],
+                "target_section_title": tgt["section_title"],
+                "target_node_id": tgt["node_id"],
+                "target_label": tgt["label"],
+                "similarity": round(score, 4),
+            })
+    return links

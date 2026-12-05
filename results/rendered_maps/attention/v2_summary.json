@@ -1,9 +1,9 @@
 {
-  "run_id": 10,
-  "graph_doc_id": 1,
+  "run_id": 11,
+  "graph_doc_id": 2,
   "route": {
     "router": "jaredpalmer/kev-0.8b",
-    "kev_latency_ms": 4373.29,
+    "kev_latency_ms": 7502.2,
     "parse_mode": "local",
     "doc_case": "structured_doc",
     "topic_strategy": "soft_prior_hac",
@@ -22,7 +22,7 @@
       }
     },
     "reasons": [
-      "Kev-0.8B selected doc_case=structured_doc (conf=0.5545), parse_mode=local (conf=0.376) in 4373.3ms"
+      "Kev-0.8B selected doc_case=structured_doc (conf=0.5545), parse_mode=local (conf=0.376) in 7502.2ms"
     ]
   },
   "sections": [
@@ -113,30 +113,33 @@
   ],
   "llm_call": {
     "model": "qwen2.5:7b-instruct-q4_K_M",
-    "chapter": "all_sections_single_call",
+    "chapter": "all_sections_gcd_single_call",
     "stage": "generation",
-    "input_tokens": 4568,
-    "output_tokens": 335,
-    "latency_ms": 41350.600038975244,
+    "input_tokens": 2755,
+    "output_tokens": 1548,
+    "latency_ms": 48004.80987399351,
     "finish_reason": "stop",
     "attempt_number": 1,
     "output_valid": true,
     "error": null,
     "parse_error": null,
     "context_limit": 8192,
+    "fallback_edges": 0,
+    "total_edges": 56,
+    "fallback_edge_rate": 0.0,
     "document": "attention.pdf"
   },
   "timings_ms": {
     "ingest": {
-      "probe": 186.95,
-      "parse": 1179.48,
-      "total": 5740.67
+      "probe": 236.03,
+      "parse": 1422.78,
+      "total": 9162.23
     },
     "segment": {
-      "kev_boilerplate": 8518.77,
-      "total": 17013.49
+      "kev_boilerplate": 15134.48,
+      "total": 23742.11
     },
-    "llm": 41350.6
+    "llm": 48004.81
   },
   "html_files": [
     "results/rendered_maps/attention/index.html",
@@ -190,29 +193,30 @@
     "edge_endpoint_mention_rate_valid_only": 1.0,
     "edge_citation_valid_rate": 1.0,
     "edge_citation_valid_rate_valid_only": 1.0,
+    "fallback_edge_rate": 0.0,
     "node_count": 64.0,
     "term_grounding_flag_rate": 0.0,
     "term_grounding_flag_rate_valid_only": 0.0,
-    "retrieval_support_mean": 0.8844,
-    "retrieval_support_mean_valid_only": 0.8844,
-    "keyphrase_recall_top30": 0.7333,
-    "section_coverage": 0.8636,
-    "branching_3_to_7_share": 0.5909,
-    "mean_label_words": 1.3594,
-    "duplicate_label_rate": 0.2031,
-    "sibling_overlap_rate": 0.0366,
+    "retrieval_support_mean": 0.9427,
+    "retrieval_support_mean_valid_only": 0.9427,
+    "keyphrase_recall_top30": 0.6667,
+    "section_coverage": 0.9091,
+    "branching_3_to_7_share": 0.6667,
+    "mean_label_words": 2.0938,
+    "duplicate_label_rate": 0.0469,
+    "sibling_overlap_rate": 0.0,
     "orphan_count": 0.0,
-    "input_tokens": 4568.0,
-    "output_tokens": 335.0,
-    "tokens_per_node": 76.6094,
-    "context_utilization": 0.5576,
-    "tokens_per_sec": 8.1015,
+    "input_tokens": 2755.0,
+    "output_tokens": 1548.0,
+    "tokens_per_node": 67.2344,
+    "context_utilization": 0.3363,
+    "tokens_per_sec": 32.2468,
     "cost_usd": null,
     "cost_per_node_usd": null,
-    "llm_latency_ms": 41350.6,
-    "parse_latency_ms": 1179.48,
-    "e2e_latency_ms": 42530.08,
-    "parser_sec_per_page": 0.0786,
+    "llm_latency_ms": 48004.8099,
+    "parse_latency_ms": 1422.78,
+    "e2e_latency_ms": 49427.5899,
+    "parser_sec_per_page": 0.0949,
     "first_attempt_schema_valid_rate": 1.0,
     "retry_rate": 0.0,
     "truncation_rate": 0.0,
@@ -223,7 +227,7 @@
     "fail_other_rate": 0.0,
     "wasted_tokens_share": 0.0,
     "wasted_time_share": 0.0,
-    "call_latency_p50_ms": 41350.6,
-    "call_latency_p95_ms": 41350.6
+    "call_latency_p50_ms": 48004.8099,
+    "call_latency_p95_ms": 48004.8099
   }
 }
