@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAPSY — Conclusion</title>
+  <script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; background: #0f172a; border-bottom: 1px solid #1e293b; }
+    header a { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; }
+    header h1 { font-size: 16px; font-weight: 700; color: #f8fafc; }
+    .pill { background: #1e293b; color: #94a3b8; padding: 3px 9px; border-radius: 999px; font-size: 11px; }
+    .controls { margin-left: auto; display: flex; gap: 8px; }
+    button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+    button:hover { border-color: #38bdf8; color: #38bdf8; }
+    main { flex: 1; display: flex; overflow: hidden; position: relative; }
+    #canvasWrap { flex: 1; position: relative; overflow: hidden; cursor: grab; background: radial-gradient(circle at 1px 1px, #1e293b 1px, transparent 0); background-size: 24px 24px; }
+    #canvasWrap:active { cursor: grabbing; }
+    svg { width: 100%; height: 100%; }
+    .node-rect { rx: 10; ry: 10; stroke-width: 1.5; cursor: pointer; transition: filter 0.15s; }
+    .node-rect:hover { filter: brightness(1.18); }
+    .node-d0 { fill: #4f46e5; stroke: #818cf8; }
+    .node-d1 { fill: #0369a1; stroke: #38bdf8; }
+    .node-d2 { fill: #1e293b; stroke: #64748b; }
+    .node-text { fill: #f8fafc; font-size: 12px; font-weight: 600; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+    .edge-path { fill: none; stroke: #475569; stroke-width: 2; cursor: pointer; transition: stroke 0.15s, stroke-width 0.15s; }
+    .edge-path:hover, .edge-path.selected { stroke: #facc15; stroke-width: 3.2; }
+    .edge-label-bg { fill: #0f172a; stroke: #334155; stroke-width: 1; rx: 4; cursor: pointer; }
+    .edge-label-txt { fill: #94a3b8; font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    #drawer { width: 350px; background: #0f172a; border-left: 1px solid #1e293b; padding: 16px; overflow-y: auto; }
+    #drawer h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; margin-bottom: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
+    .tag { display: inline-block; background: #0284c7; color: #e0f2fe; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .cite { background: #0b1120; border-left: 3px solid #38bdf8; padding: 8px 10px; margin-top: 8px; border-radius: 4px; font-size: 12px; color: #cbd5e1; }
+    .muted { color: #94a3b8; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">← All Sections</a>
+    <h1>Conclusion</h1>
+    <span class="pill">attention.pdf · pp. 10–15</span>
+    <span class="pill">9 nodes · 8 edges</span>
+    <div class="controls">
+      <button onclick="zoomBy(1.2)">Zoom +</button>
+      <button onclick="zoomBy(0.8)">Zoom −</button>
+      <button onclick="fitView()">Fit</button>
+    </div>
+  </header>
+  <main>
+    <div id="canvasWrap"><svg id="svg"><g id="viewport"></g></svg></div>
+    <aside id="drawer">
+      <h2>Inspector</h2>
+      <div id="inspector" class="muted">Click any <strong>edge</strong> or <strong>node</strong> to inspect its relationship explanation and cited source paragraphs.</div>
+    </aside>
+  </main>
+  <script>
+    const DATA = {"nodes": [{"id": "s7_n0", "label": "Conclusion", "parent": null, "depth": 0, "cited_paragraph_ids": ["p120"]}, {"id": "s7_n1", "label": "References", "parent": "s7_n0", "depth": 1, "cited_paragraph_ids": ["p124", "p141"]}, {"id": "s7_n2", "label": "Models", "parent": "s7_n1", "depth": 2, "cited_paragraph_ids": ["p123", "p122"]}, {"id": "s7_n3", "label": "AttentionInput-InputVisualizationsLayer5", "parent": "s7_n0", "depth": 1, "cited_paragraph_ids": ["p122", "p120"]}, {"id": "s7_n4", "label": "Input-Input Layer5", "parent": "s7_n3", "depth": 2, "cited_paragraph_ids": ["p120", "p141"]}, {"id": "s7_n5", "label": "Input-Input Layer5", "parent": "s7_n3", "depth": 2, "cited_paragraph_ids": ["p120", "p141"]}, {"id": "s7_n6", "label": "Input-Input Layer5", "parent": "s7_n3", "depth": 2, "cited_paragraph_ids": ["p120", "p141"]}, {"id": "s7_n7", "label": "Arxiv", "parent": "s7_n0", "depth": 1, "cited_paragraph_ids": ["p127"]}, {"id": "s7_n8", "label": "Heads", "parent": "s7_n0", "depth": 1, "cited_paragraph_ids": ["p141", "p136"]}], "edges": [{"source": "s7_n0", "target": "s7_n1", "relation": "part_of", "explanation": "References is a key concept within Conclusion.", "cited_paragraph_ids": ["p124", "p141"]}, {"source": "s7_n1", "target": "s7_n2", "relation": "part_of", "explanation": "Models is a key concept within References.", "cited_paragraph_ids": ["p123", "p122"]}, {"source": "s7_n0", "target": "s7_n3", "relation": "part_of", "explanation": "AttentionInput-InputVisualizationsLayer5 is a key concept within Conclusion.", "cited_paragraph_ids": ["p122", "p120"]}, {"source": "s7_n3", "target": "s7_n4", "relation": "part_of", "explanation": "Input-Input Layer5 is a key concept within AttentionInput-InputVisualizationsLayer5.", "cited_paragraph_ids": ["p120", "p141"]}, {"source": "s7_n3", "target": "s7_n5", "relation": "part_of", "explanation": "Input-Input Layer5 is a key concept within AttentionInput-InputVisualizationsLayer5.", "cited_paragraph_ids": ["p120", "p141"]}, {"source": "s7_n3", "target": "s7_n6", "relation": "part_of", "explanation": "Input-Input Layer5 is a key concept within AttentionInput-InputVisualizationsLayer5.", "cited_paragraph_ids": ["p120", "p141"]}, {"source": "s7_n0", "target": "s7_n7", "relation": "part_of", "explanation": "Arxiv is a key concept within Conclusion.", "cited_paragraph_ids": ["p127"]}, {"source": "s7_n0", "target": "s7_n8", "relation": "part_of", "explanation": "Heads is a key concept within Conclusion.", "cited_paragraph_ids": ["p141", "p136"]}], "paragraphs": {"p123": {"id": "p123", "para_idx": 122, "page": 10, "type": "paragraph", "text": "The code we used to train and evaluate our models is available at https://github.com/ tensorflow/tensor2tensor."}, "p122": {"id": "p122", "para_idx": 121, "page": 10, "type": "paragraph", "text": "We are excited about the future of attention-based models and plan to apply them to other tasks. We plan to extend the Transformer to problems involving input and output modalities other than text and to investigate local, restricted attention mechanisms to efficiently handle large inputs and outputs such as images, audio and video. Making generation less sequential is another research goals of ours."}, "p141": {"id": "p141", "para_idx": 140, "page": 15, "type": "paragraph", "text": "- Figure 5: Many of the attention heads exhibit behaviour that seems related to the structure of the sentence. We give two such examples above, from two different heads from the encoder self-attention at layer 5 of 6. The heads clearly learned to perform different tasks."}, "p124": {"id": "p124", "para_idx": 123, "page": 10, "type": "paragraph", "text": "Acknowledgements We are grateful to Nal Kalchbrenner and Stephan Gouws for their fruitful comments, corrections and inspiration."}, "p127": {"id": "p127", "para_idx": 126, "page": 11, "type": "paragraph", "text": "- [5] Kyunghyun Cho, Bart van Merrienboer, Caglar Gulcehre, Fethi Bougares, Holger Schwenk, and Yoshua Bengio. Learning phrase representations using rnn encoder-decoder for statistical machine translation. CoRR, abs/1406.1078, 2014.\n- [6] Francois Chollet. Xception: Deep learning with depthwise separable convolutions. arXiv preprint arXiv:1610.02357, 2016.\n- [7] Junyoung Chung, Çaglar Gülçehre, Kyunghyun Cho, and Yoshua Bengio. Empirical evaluation of gated recurrent neural networks on sequence modeling. CoRR, abs/1412.3555, 2014.\n- [8] Chris Dyer, Adhiguna Kuncoro, Miguel Ballesteros, and Noah A. Smith. Recurrent neural network grammars. In Proc. of NAACL, 2016.\n- [9] Jonas Gehring, Michael Auli, David Grangier, Denis Yarats, and Yann N. Dauphin. Convolutional sequence to sequence learning. arXiv preprint arXiv:1705.03122v2, 2017.\n- [10] Alex Graves. Generating sequences with recurrent neural networks. arXiv preprint arXiv:1308.0850, 2013.\n- [11] Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for image recognition. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, pages 770–778, 2016.\n- [12] Sepp Hochreiter, Yoshua Bengio, Paolo Frasconi, and Jürgen Schmidhuber. Gradient flow in recurrent nets: the difficulty of learning long-term dependencies, 2001.\n- [13] Sepp Hochreiter and Jürgen Schmidhuber. Long short-term memory. Neural computation, 9(8):1735–1780, 1997.\n- [14] Zhongqiang Huang and Mary Harper. Self-training PCFG grammars with latent annotations across languages. In Proceedings of the 2009 Conference on Empirical Methods in Natural Language Processing, pages 832–841. ACL, August 2009.\n- [15] Rafal Jozefowicz, Oriol Vinyals, Mike Schuster, Noam Shazeer, and Yonghui Wu. Exploring the limits of language modeling. arXiv preprint arXiv:1602.02410, 2016.\n- [16] Łukasz Kaiser and Samy Bengio. Can active memory replace attention? In Advances in Neural Information Processing Systems, (NIPS), 2016.\n- [17] Łukasz Kaiser and Ilya Sutskever. Neural GPUs learn algorithms. In International Conference on Learning Representations (ICLR), 2016.\n- [18] Nal Kalchbrenner, Lasse Espeholt, Karen Simonyan, Aaron van den Oord, Alex Graves, and Koray Kavukcuoglu. Neural machine translation in linear time. arXiv preprint arXiv:1610.10099v2, 2017.\n- [19] Yoon Kim, Carl Denton, Luong Hoang, and Alexander M. Rush. Structured attention networks. In International Conference on Learning Representations, 2017.\n- [20] Diederik Kingma and Jimmy Ba. Adam: A method for stochastic optimization. In ICLR, 2015.\n- [21] Oleksii Kuchaiev and Boris Ginsburg. Factorization tricks for LSTM networks. arXiv preprint arXiv:1703.10722, 2017.\n- [22] Zhouhan Lin, Minwei Feng, Cicero Nogueira dos Santos, Mo Yu, Bing Xiang, Bowen Zhou, and Yoshua Bengio. A structured self-attentive sentence embedding. arXiv preprint arXiv:1703.03130, 2017.\n- [23] Minh-Thang Luong, Quoc V. Le, Ilya Sutskever, Oriol Vinyals, and Lukasz Kaiser. Multi-task sequence to sequence learning. arXiv preprint arXiv:1511.06114, 2015.\n- [24] Minh-Thang Luong, Hieu Pham, and Christopher D Manning. Effective approaches to attentionbased neural machine translation. arXiv preprint arXiv:1508.04025, 2015."}, "p136": {"id": "p136", "para_idx": 135, "page": 14, "type": "paragraph", "text": "- Figure 4: Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top: Full attentions for head 5. Bottom: Isolated attentions from just the word ‘its’ for attention heads 5 and 6. Note that the attentions are very sharp for this word."}, "p120": {"id": "p120", "para_idx": 119, "page": 10, "type": "paragraph", "text": "In this work, we presented the Transformer, the first sequence transduction model based entirely on attention, replacing the recurrent layers most commonly used in encoder-decoder architectures with multi-headed self-attention."}}};
+    const elk = new ELK();
+    let tx = 40, ty = 40, scale = 1, graphBounds = { w: 800, h: 600 };
+
+    function measureWidth(lbl) { return Math.min(260, Math.max(120, lbl.length * 7.6 + 30)); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function applyTransform() { document.getElementById('viewport').setAttribute('transform', `translate(${tx},${ty}) scale(${scale})`); }
+    function zoomBy(f) { scale = Math.max(0.25, Math.min(2.5, scale * f)); applyTransform(); }
+    function fitView() {
+      const wrap = document.getElementById('canvasWrap').getBoundingClientRect();
+      scale = Math.min(1.1, Math.min((wrap.width - 80) / Math.max(graphBounds.w, 1), (wrap.height - 80) / Math.max(graphBounds.h, 1)));
+      tx = (wrap.width - graphBounds.w * scale) / 2;
+      ty = (wrap.height - graphBounds.h * scale) / 2;
+      applyTransform();
+    }
+
+    function renderCitations(ids) {
+      if (!ids || !ids.length) return '<div class="muted" style="margin-top:8px;">No cited paragraphs.</div>';
+      return ids.map(id => {
+        const p = DATA.paragraphs[id];
+        return `<div class="cite"><strong>${esc(id)}</strong>${p ? ` (p.${p.page}): ${esc(p.text.slice(0, 280))}` : ': (not found)'}</div>`;
+      }).join('');
+    }
+
+    async function render() {
+      const nodeMap = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+      const elkGraph = {
+        id: 'root',
+        layoutOptions: {
+          'elk.algorithm': 'layered',
+          'elk.direction': 'RIGHT',
+          'elk.spacing.nodeNode': '32',
+          'elk.layered.spacing.nodeNodeBetweenLayers': '110',
+          'elk.edgeRouting': 'SPLINES'
+        },
+        children: DATA.nodes.map(n => ({ id: n.id, width: measureWidth(n.label), height: 42 })),
+        edges: DATA.edges.map((e, i) => ({ id: `e${i}`, sources: [e.source], targets: [e.target] }))
+      };
+      const laid = await elk.layout(elkGraph);
+      graphBounds = { w: laid.width || 800, h: laid.height || 600 };
+      const pos = Object.fromEntries(laid.children.map(c => [c.id, c]));
+      const vp = document.getElementById('viewport');
+      const NS = 'http://www.w3.org/2000/svg';
+
+      // Edges first
+      DATA.edges.forEach((e, i) => {
+        const s = pos[e.source], t = pos[e.target];
+        if (!s || !t) return;
+        const x1 = s.x + s.width, y1 = s.y + s.height / 2;
+        const x2 = t.x, y2 = t.y + t.height / 2;
+        const cx = (x1 + x2) / 2;
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('class', 'edge-path');
+        const showEdge = () => {
+          document.querySelectorAll('.edge-path').forEach(el => el.classList.remove('selected'));
+          path.classList.add('selected');
+          document.getElementById('inspector').innerHTML = `
+            <div class="card">
+              <span class="tag">EDGE · ${esc(e.relation)}</span>
+              <div><strong>${esc(nodeMap[e.source]?.label || e.source)}</strong> → <strong>${esc(nodeMap[e.target]?.label || e.target)}</strong></div>
+              <p style="margin-top:8px;">${esc(e.explanation || 'No explanation.')}</p>
+              ${renderCitations(e.cited_paragraph_ids)}
+            </div>`;
+        };
+        path.onclick = showEdge;
+        vp.appendChild(path);
+
+        const lw = Math.max(54, e.relation.length * 6.5 + 14);
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const bg = document.createElementNS(NS, 'rect');
+        bg.setAttribute('x', mx - lw / 2); bg.setAttribute('y', my - 10);
+        bg.setAttribute('width', lw); bg.setAttribute('height', 20);
+        bg.setAttribute('class', 'edge-label-bg');
+        bg.onclick = showEdge;
+        vp.appendChild(bg);
+
+        const txt = document.createElementNS(NS, 'text');
+        txt.setAttribute('x', mx); txt.setAttribute('y', my);
+        txt.setAttribute('class', 'edge-label-txt');
+        txt.textContent = e.relation;
+        vp.appendChild(txt);
+      });
+
+      // Nodes on top
+      DATA.nodes.forEach(n => {
+        const c = pos[n.id];
+        if (!c) return;
+        const g = document.createElementNS(NS, 'g');
+        const rect = document.createElementNS(NS, 'rect');
+        rect.setAttribute('x', c.x); rect.setAttribute('y', c.y);
+        rect.setAttribute('width', c.width); rect.setAttribute('height', c.height);
+        rect.setAttribute('class', `node-rect node-d${Math.min(n.depth, 2)}`);
+        rect.onclick = () => {
+          document.getElementById('inspector').innerHTML = `
+            <div class="card">
+              <span class="tag">NODE · depth ${n.depth}</span>
+              <div><strong>${esc(n.label)}</strong></div>
+              ${renderCitations(n.cited_paragraph_ids)}
+            </div>`;
+        };
+        const txt = document.createElementNS(NS, 'text');
+        txt.setAttribute('x', c.x + c.width / 2); txt.setAttribute('y', c.y + c.height / 2);
+        txt.setAttribute('class', 'node-text');
+        txt.textContent = n.label.length > 32 ? n.label.slice(0, 30) + '…' : n.label;
+        g.appendChild(rect); g.appendChild(txt);
+        vp.appendChild(g);
+      });
+      fitView();
+    }
+
+    // Pan & wheel zoom
+    const wrap = document.getElementById('canvasWrap');
+    let dragging = false, sx = 0, sy = 0;
+    wrap.onmousedown = e => { dragging = true; sx = e.clientX - tx; sy = e.clientY - ty; };
+    window.onmouseup = () => { dragging = false; };
+    window.onmousemove = e => { if (!dragging) return; tx = e.clientX - sx; ty = e.clientY - sy; applyTransform(); };
+    wrap.onwheel = e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.1 : 0.9); };
+
+    render();
+  </script>
+</body>
+</html>

@@ -8,3 +8,4 @@ httpx
 pyyaml
 bertopic
 sentence-transformers
+peft

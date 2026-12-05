@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAPSY — Model Architecture</title>
+  <script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; background: #0f172a; border-bottom: 1px solid #1e293b; }
+    header a { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; }
+    header h1 { font-size: 16px; font-weight: 700; color: #f8fafc; }
+    .pill { background: #1e293b; color: #94a3b8; padding: 3px 9px; border-radius: 999px; font-size: 11px; }
+    .controls { margin-left: auto; display: flex; gap: 8px; }
+    button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+    button:hover { border-color: #38bdf8; color: #38bdf8; }
+    main { flex: 1; display: flex; overflow: hidden; position: relative; }
+    #canvasWrap { flex: 1; position: relative; overflow: hidden; cursor: grab; background: radial-gradient(circle at 1px 1px, #1e293b 1px, transparent 0); background-size: 24px 24px; }
+    #canvasWrap:active { cursor: grabbing; }
+    svg { width: 100%; height: 100%; }
+    .node-rect { rx: 10; ry: 10; stroke-width: 1.5; cursor: pointer; transition: filter 0.15s; }
+    .node-rect:hover { filter: brightness(1.18); }
+    .node-d0 { fill: #4f46e5; stroke: #818cf8; }
+    .node-d1 { fill: #0369a1; stroke: #38bdf8; }
+    .node-d2 { fill: #1e293b; stroke: #64748b; }
+    .node-text { fill: #f8fafc; font-size: 12px; font-weight: 600; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+    .edge-path { fill: none; stroke: #475569; stroke-width: 2; cursor: pointer; transition: stroke 0.15s, stroke-width 0.15s; }
+    .edge-path:hover, .edge-path.selected { stroke: #facc15; stroke-width: 3.2; }
+    .edge-label-bg { fill: #0f172a; stroke: #334155; stroke-width: 1; rx: 4; cursor: pointer; }
+    .edge-label-txt { fill: #94a3b8; font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    #drawer { width: 350px; background: #0f172a; border-left: 1px solid #1e293b; padding: 16px; overflow-y: auto; }
+    #drawer h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; margin-bottom: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
+    .tag { display: inline-block; background: #0284c7; color: #e0f2fe; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .cite { background: #0b1120; border-left: 3px solid #38bdf8; padding: 8px 10px; margin-top: 8px; border-radius: 4px; font-size: 12px; color: #cbd5e1; }
+    .muted { color: #94a3b8; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">← All Sections</a>
+    <h1>Model Architecture</h1>
+    <span class="pill">attention.pdf · pp. 2–6</span>
+    <span class="pill">9 nodes · 8 edges</span>
+    <div class="controls">
+      <button onclick="zoomBy(1.2)">Zoom +</button>
+      <button onclick="zoomBy(0.8)">Zoom −</button>
+      <button onclick="fitView()">Fit</button>
+    </div>
+  </header>
+  <main>
+    <div id="canvasWrap"><svg id="svg"><g id="viewport"></g></svg></div>
+    <aside id="drawer">
+      <h2>Inspector</h2>
+      <div id="inspector" class="muted">Click any <strong>edge</strong> or <strong>node</strong> to inspect its relationship explanation and cited source paragraphs.</div>
+    </aside>
+  </main>
+  <script>
+    const DATA = {"nodes": [{"id": "s3_n0", "label": "Model Architecture", "parent": null, "depth": 0, "cited_paragraph_ids": ["p34"]}, {"id": "s3_n1", "label": "Attention", "parent": "s3_n0", "depth": 1, "cited_paragraph_ids": ["p40", "p42"]}, {"id": "s3_n2", "label": "Scaled Dot-Product Attention", "parent": "s3_n1", "depth": 2, "cited_paragraph_ids": ["p42", "p41"]}, {"id": "s3_n3", "label": "Multi-Head Attention", "parent": "s3_n1", "depth": 2, "cited_paragraph_ids": ["p42", "p54"]}, {"id": "s3_n4", "label": "Position-wise Feed-Forward Networks", "parent": "s3_n1", "depth": 2, "cited_paragraph_ids": ["p61", "p37"]}, {"id": "s3_n5", "label": "Values", "parent": "s3_n0", "depth": 1, "cited_paragraph_ids": ["p53", "p43"]}, {"id": "s3_n6", "label": "Model", "parent": "s3_n5", "depth": 2, "cited_paragraph_ids": ["p74", "p37"]}, {"id": "s3_n7", "label": "Encoder and Decoder Stacks", "parent": "s3_n0", "depth": 1, "cited_paragraph_ids": ["p38", "p35"]}, {"id": "s3_n8", "label": "Different", "parent": "s3_n0", "depth": 1, "cited_paragraph_ids": ["p75"]}], "edges": [{"source": "s3_n0", "target": "s3_n1", "relation": "part_of", "explanation": "Attention is a key concept within Model Architecture.", "cited_paragraph_ids": ["p40", "p42"]}, {"source": "s3_n1", "target": "s3_n2", "relation": "part_of", "explanation": "Scaled Dot-Product Attention is a key concept within Attention.", "cited_paragraph_ids": ["p42", "p41"]}, {"source": "s3_n1", "target": "s3_n3", "relation": "part_of", "explanation": "Multi-Head Attention is a key concept within Attention.", "cited_paragraph_ids": ["p42", "p54"]}, {"source": "s3_n1", "target": "s3_n4", "relation": "part_of", "explanation": "Position-wise Feed-Forward Networks is a key concept within Attention.", "cited_paragraph_ids": ["p61", "p37"]}, {"source": "s3_n0", "target": "s3_n5", "relation": "part_of", "explanation": "Values is a key concept within Model Architecture.", "cited_paragraph_ids": ["p53", "p43"]}, {"source": "s3_n5", "target": "s3_n6", "relation": "part_of", "explanation": "Model is a key concept within Values.", "cited_paragraph_ids": ["p74", "p37"]}, {"source": "s3_n0", "target": "s3_n7", "relation": "part_of", "explanation": "Encoder and Decoder Stacks is a key concept within Model Architecture.", "cited_paragraph_ids": ["p38", "p35"]}, {"source": "s3_n0", "target": "s3_n8", "relation": "part_of", "explanation": "Different is a key concept within Model Architecture.", "cited_paragraph_ids": ["p75"]}], "paragraphs": {"p40": {"id": "p40", "para_idx": 39, "page": 3, "type": "paragraph", "text": "An attention function can be described as mapping a query and a set of key-value pairs to an output, where the query, keys, values, and output are all vectors. The output is computed as a weighted sum"}, "p41": {"id": "p41", "para_idx": 40, "page": 4, "type": "paragraph", "text": "Scaled Dot-Product Attention Multi-Head Attention ![](<attention_images/imageFile2.png>) ![](<attention_images/imageFile3.png>)"}, "p54": {"id": "p54", "para_idx": 53, "page": 5, "type": "paragraph", "text": "Multi-head attention allows the model to jointly attend to information from different representation subspaces at different positions. With a single attention head, averaging inhibits this."}, "p61": {"id": "p61", "para_idx": 60, "page": 5, "type": "paragraph", "text": "In addition to attention sub-layers, each of the layers in our encoder and decoder contains a fully connected feed-forward network, which is applied to each position separately and identically. This consists of two linear transformations with a ReLU activation in between. FFN(x) = max(0,xW1 + b1)W2 + b2 (2)"}, "p74": {"id": "p74", "para_idx": 73, "page": 6, "type": "paragraph", "text": "model) where pos is the position and i is the dimension. That is, each dimension of the positional encoding corresponds to a sinusoid. The wavelengths form a geometric progression from 2π to 10000 · 2π. We chose this function because we hypothesized it would allow the model to easily learn to attend by relative positions, since for any fixed offset k, PEpos+k can be represented as a linear function of PEpos."}, "p38": {"id": "p38", "para_idx": 37, "page": 3, "type": "paragraph", "text": "Decoder: The decoder is also composed of a stack of N = 6 identical layers. In addition to the two sub-layers in each encoder layer, the decoder inserts a third sub-layer, which performs multi-head attention over the output of the encoder stack. Similar to the encoder, we employ residual connections around each of the sub-layers, followed by layer normalization. We also modify the self-attention sub-layer in the decoder stack to prevent positions from attending to subsequent positions. This masking, combined with fact that the output embeddings are offset by one position, ensures that the predictions for position i can depend only on the known outputs at positions less than i."}, "p53": {"id": "p53", "para_idx": 52, "page": 5, "type": "paragraph", "text": "output values. These are concatenated and once again projected, resulting in the final values, as depicted in Figure 2."}, "p43": {"id": "p43", "para_idx": 42, "page": 4, "type": "paragraph", "text": "of the values, where the weight assigned to each value is computed by a compatibility function of the query with the corresponding key."}, "p35": {"id": "p35", "para_idx": 34, "page": 3, "type": "paragraph", "text": "The Transformer follows this overall architecture using stacked self-attention and point-wise, fully connected layers for both the encoder and decoder, shown in the left and right halves of Figure 1, respectively."}, "p37": {"id": "p37", "para_idx": 36, "page": 3, "type": "paragraph", "text": "Encoder: The encoder is composed of a stack of N = 6 identical layers. Each layer has two sub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, positionwise fully connected feed-forward network. We employ a residual connection [11] around each of the two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer is LayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layer itself. To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512."}, "p75": {"id": "p75", "para_idx": 74, "page": 6, "type": "paragraph", "text": "We also experimented with using learned positional embeddings [9] instead, and found that the two versions produced nearly identical results (see Table 3 row (E)). We chose the sinusoidal version because it may allow the model to extrapolate to sequence lengths longer than the ones encountered during training."}, "p42": {"id": "p42", "para_idx": 41, "page": 4, "type": "paragraph", "text": "- Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several attention layers running in parallel."}, "p34": {"id": "p34", "para_idx": 33, "page": 2, "type": "paragraph", "text": "Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35]. Here, the encoder maps an input sequence of symbol representations (x1,...,xn) to a sequence of continuous representations z = (z1,...,zn). Given z, the decoder then generates an output sequence (y1,...,ym) of symbols one element at a time. At each step the model is auto-regressive [10], consuming the previously generated symbols as additional input when generating the next. ![](<attention_images/imageFile1.png>)"}}};
+    const elk = new ELK();
+    let tx = 40, ty = 40, scale = 1, graphBounds = { w: 800, h: 600 };
+
+    function measureWidth(lbl) { return Math.min(260, Math.max(120, lbl.length * 7.6 + 30)); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function applyTransform() { document.getElementById('viewport').setAttribute('transform', `translate(${tx},${ty}) scale(${scale})`); }
+    function zoomBy(f) { scale = Math.max(0.25, Math.min(2.5, scale * f)); applyTransform(); }
+    function fitView() {
+      const wrap = document.getElementById('canvasWrap').getBoundingClientRect();
+      scale = Math.min(1.1, Math.min((wrap.width - 80) / Math.max(graphBounds.w, 1), (wrap.height - 80) / Math.max(graphBounds.h, 1)));
+      tx = (wrap.width - graphBounds.w * scale) / 2;
+      ty = (wrap.height - graphBounds.h * scale) / 2;
+      applyTransform();
+    }
+
+    function renderCitations(ids) {
+      if (!ids || !ids.length) return '<div class="muted" style="margin-top:8px;">No cited paragraphs.</div>';
+      return ids.map(id => {
+        const p = DATA.paragraphs[id];
+        return `<div class="cite"><strong>${esc(id)}</strong>${p ? ` (p.${p.page}): ${esc(p.text.slice(0, 280))}` : ': (not found)'}</div>`;
+      }).join('');
+    }
+
+    async function render() {
+      const nodeMap = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+      const elkGraph = {
+        id: 'root',
+        layoutOptions: {
+          'elk.algorithm': 'layered',
+          'elk.direction': 'RIGHT',
+          'elk.spacing.nodeNode': '32',
+          'elk.layered.spacing.nodeNodeBetweenLayers': '110',
+          'elk.edgeRouting': 'SPLINES'
+        },
+        children: DATA.nodes.map(n => ({ id: n.id, width: measureWidth(n.label), height: 42 })),
+        edges: DATA.edges.map((e, i) => ({ id: `e${i}`, sources: [e.source], targets: [e.target] }))
+      };
+      const laid = await elk.layout(elkGraph);
+      graphBounds = { w: laid.width || 800, h: laid.height || 600 };
+      const pos = Object.fromEntries(laid.children.map(c => [c.id, c]));
+      const vp = document.getElementById('viewport');
+      const NS = 'http://www.w3.org/2000/svg';
+
+      // Edges first
+      DATA.edges.forEach((e, i) => {
+        const s = pos[e.source], t = pos[e.target];
+        if (!s || !t) return;
+        const x1 = s.x + s.width, y1 = s.y + s.height / 2;
+        const x2 = t.x, y2 = t.y + t.height / 2;
+        const cx = (x1 + x2) / 2;
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('class', 'edge-path');
+        const showEdge = () => {
+          document.querySelectorAll('.edge-path').forEach(el => el.classList.remove('selected'));
+          path.classList.add('selected');
+          document.getElementById('inspector').innerHTML = `
+            <div class="card">
+              <span class="tag">EDGE · ${esc(e.relation)}</span>
+              <div><strong>${esc(nodeMap[e.source]?.label || e.source)}</strong> → <strong>${esc(nodeMap[e.target]?.label || e.target)}</strong></div>
+              <p style="margin-top:8px;">${esc(e.explanation || 'No explanation.')}</p>
+              ${renderCitations(e.cited_paragraph_ids)}
+            </div>`;
+        };
+        path.onclick = showEdge;
+        vp.appendChild(path);
+
+        const lw = Math.max(54, e.relation.length * 6.5 + 14);
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        const bg = document.createElementNS(NS, 'rect');
+        bg.setAttribute('x', mx - lw / 2); bg.setAttribute('y', my - 10);
+        bg.setAttribute('width', lw); bg.setAttribute('height', 20);
+        bg.setAttribute('class', 'edge-label-bg');
+        bg.onclick = showEdge;
+        vp.appendChild(bg);
+
+        const txt = document.createElementNS(NS, 'text');
+        txt.setAttribute('x', mx); txt.setAttribute('y', my);
+        txt.setAttribute('class', 'edge-label-txt');
+        txt.textContent = e.relation;
+        vp.appendChild(txt);
+      });
+
+      // Nodes on top
+      DATA.nodes.forEach(n => {
+        const c = pos[n.id];
+        if (!c) return;
+        const g = document.createElementNS(NS, 'g');
+        const rect = document.createElementNS(NS, 'rect');
+        rect.setAttribute('x', c.x); rect.setAttribute('y', c.y);
+        rect.setAttribute('width', c.width); rect.setAttribute('height', c.height);
+        rect.setAttribute('class', `node-rect node-d${Math.min(n.depth, 2)}`);
+        rect.onclick = () => {
+          document.getElementById('inspector').innerHTML = `
+            <div class="card">
+              <span class="tag">NODE · depth ${n.depth}</span>
+              <div><strong>${esc(n.label)}</strong></div>
+              ${renderCitations(n.cited_paragraph_ids)}
+            </div>`;
+        };
+        const txt = document.createElementNS(NS, 'text');
+        txt.setAttribute('x', c.x + c.width / 2); txt.setAttribute('y', c.y + c.height / 2);
+        txt.setAttribute('class', 'node-text');
+        txt.textContent = n.label.length > 32 ? n.label.slice(0, 30) + '…' : n.label;
+        g.appendChild(rect); g.appendChild(txt);
+        vp.appendChild(g);
+      });
+      fitView();
+    }
+
+    // Pan & wheel zoom
+    const wrap = document.getElementById('canvasWrap');
+    let dragging = false, sx = 0, sy = 0;
+    wrap.onmousedown = e => { dragging = true; sx = e.clientX - tx; sy = e.clientY - ty; };
+    window.onmouseup = () => { dragging = false; };
+    window.onmousemove = e => { if (!dragging) return; tx = e.clientX - sx; ty = e.clientY - sy; applyTransform(); };
+    wrap.onwheel = e => { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.1 : 0.9); };
+
+    render();
+  </script>
+</body>
+</html>

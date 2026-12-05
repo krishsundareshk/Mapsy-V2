@@ -1,9 +1,12 @@
 .venv/
+.kev_server/
 __pycache__/
 *.pyc
 .pytest_cache/
 eval/eval.db
 eval/eval.db-journal
+mapsy/mapsy_graph.db
+mapsy/mapsy_graph.db-journal
 uploads/
 outputs/
 benchmarks/
