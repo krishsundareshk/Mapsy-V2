@@ -23,42 +23,42 @@ _SECTION_HTML = """<!DOCTYPE html>
   <script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #0b1120; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-    header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; background: #0f172a; border-bottom: 1px solid #1e293b; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #000000; color: #f4f4f5; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { display: flex; align-items: center; gap: 14px; padding: 12px 20px; background: #09090b; border-bottom: 1px solid #232329; }
     header a { color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 600; }
-    header h1 { font-size: 16px; font-weight: 700; color: #f8fafc; }
-    .pill { background: #1e293b; color: #94a3b8; padding: 3px 9px; border-radius: 999px; font-size: 11px; }
-    .global-bar { display: flex; align-items: center; gap: 12px; padding: 8px 20px; background: #111c33; border-bottom: 1px solid #1e293b; font-size: 12.5px; color: #cbd5e1; }
-    .global-bar .g-tag { background: #312e81; color: #c7d2fe; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
+    header h1 { font-size: 16px; font-weight: 700; color: #ffffff; }
+    .pill { background: #121215; border: 1px solid #232329; color: #a1a1aa; padding: 3px 9px; border-radius: 999px; font-size: 11px; }
+    .global-bar { display: flex; align-items: center; gap: 12px; padding: 8px 20px; background: #050508; border-bottom: 1px solid #232329; font-size: 12.5px; color: #d4d4d8; }
+    .global-bar .g-tag { background: #1e1b4b; border: 1px solid #4338ca; color: #c7d2fe; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; }
     .global-bar .nav { margin-left: auto; display: flex; gap: 8px; white-space: nowrap; }
-    .global-bar .nav a { color: #38bdf8; text-decoration: none; font-size: 12px; background: #1e293b; padding: 3px 9px; border-radius: 6px; border: 1px solid #334155; }
+    .global-bar .nav a { color: #38bdf8; text-decoration: none; font-size: 12px; background: #121215; padding: 3px 9px; border-radius: 6px; border: 1px solid #232329; }
     .global-bar .nav a:hover { border-color: #38bdf8; }
     .xlink-badge { fill: #f59e0b; font-size: 10px; font-weight: 700; pointer-events: none; }
-    .xlink-item { display: block; text-decoration: none; color: #e2e8f0; background: #0b1120; border: 1px solid #334155; border-left: 3px solid #f59e0b; padding: 7px 10px; margin-top: 6px; border-radius: 5px; font-size: 12px; }
+    .xlink-item { display: block; text-decoration: none; color: #f4f4f5; background: #050507; border: 1px solid #232329; border-left: 3px solid #f59e0b; padding: 7px 10px; margin-top: 6px; border-radius: 5px; font-size: 12px; }
     .xlink-item:hover { border-color: #38bdf8; }
     .controls { margin-left: auto; display: flex; gap: 8px; }
-    button { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+    button { background: #121215; color: #f4f4f5; border: 1px solid #232329; border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
     button:hover { border-color: #38bdf8; color: #38bdf8; }
     main { flex: 1; display: flex; overflow: hidden; position: relative; }
-    #canvasWrap { flex: 1; position: relative; overflow: hidden; cursor: grab; background: radial-gradient(circle at 1px 1px, #1e293b 1px, transparent 0); background-size: 24px 24px; }
+    #canvasWrap { flex: 1; position: relative; overflow: hidden; cursor: grab; background-color: #000000; background-image: radial-gradient(circle at 1px 1px, #1c1c22 1px, transparent 0); background-size: 24px 24px; }
     #canvasWrap:active { cursor: grabbing; }
     svg { width: 100%; height: 100%; }
     .node-rect { rx: 10; ry: 10; stroke-width: 1.5; cursor: pointer; transition: filter 0.15s; }
-    .node-rect:hover { filter: brightness(1.18); }
-    .node-d0 { fill: #4f46e5; stroke: #818cf8; }
-    .node-d1 { fill: #0369a1; stroke: #38bdf8; }
-    .node-d2 { fill: #1e293b; stroke: #64748b; }
-    .node-text { fill: #f8fafc; font-size: 12px; font-weight: 600; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
-    .edge-path { fill: none; stroke: #475569; stroke-width: 2; cursor: pointer; transition: stroke 0.15s, stroke-width 0.15s; }
+    .node-rect:hover { filter: brightness(1.22); }
+    .node-d0 { fill: #312e81; stroke: #818cf8; }
+    .node-d1 { fill: #082f49; stroke: #38bdf8; }
+    .node-d2 { fill: #141418; stroke: #52525b; }
+    .node-text { fill: #fafafa; font-size: 12px; font-weight: 600; pointer-events: none; text-anchor: middle; dominant-baseline: central; }
+    .edge-path { fill: none; stroke: #3f3f46; stroke-width: 2; cursor: pointer; transition: stroke 0.15s, stroke-width 0.15s; }
     .edge-path:hover, .edge-path.selected { stroke: #facc15; stroke-width: 3.2; }
-    .edge-label-bg { fill: #0f172a; stroke: #334155; stroke-width: 1; rx: 4; cursor: pointer; }
-    .edge-label-txt { fill: #94a3b8; font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-    #drawer { width: 350px; background: #0f172a; border-left: 1px solid #1e293b; padding: 16px; overflow-y: auto; }
-    #drawer h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; margin-bottom: 12px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
-    .tag { display: inline-block; background: #0284c7; color: #e0f2fe; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
-    .cite { background: #0b1120; border-left: 3px solid #38bdf8; padding: 8px 10px; margin-top: 8px; border-radius: 4px; font-size: 12px; color: #cbd5e1; }
-    .muted { color: #94a3b8; font-size: 12px; }
+    .edge-label-bg { fill: #09090b; stroke: #27272a; stroke-width: 1; rx: 4; cursor: pointer; }
+    .edge-label-txt { fill: #a1a1aa; font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    #drawer { width: 350px; background: #09090b; border-left: 1px solid #232329; padding: 16px; overflow-y: auto; }
+    #drawer h2 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #71717a; margin-bottom: 12px; }
+    .card { background: #121215; border: 1px solid #232329; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
+    .tag { display: inline-block; background: #0c4a6e; color: #bae6fd; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-bottom: 8px; }
+    .cite { background: #050507; border-left: 3px solid #38bdf8; padding: 8px 10px; margin-top: 8px; border-radius: 4px; font-size: 12px; color: #d4d4d8; }
+    .muted { color: #8b8b96; font-size: 12px; }
   </style>
 </head>
 <body>

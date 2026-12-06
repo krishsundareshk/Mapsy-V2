@@ -5,7 +5,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from mapsy.metadata import extract_metadata, hybrid_backend_url
+from mapsy.metadata import decide_route, extract_metadata, hybrid_backend_url
 from mapsy.parser import extract_elements_from_markdown, parse_pdf_markdown
 from mapsy.router_kev import DEFAULT_KEV_URL, route_with_kev
 
@@ -16,13 +16,19 @@ def ingest_document(
     hybrid_url: str | None = None,
     kev_url: str = DEFAULT_KEV_URL,
 ) -> dict[str, Any]:
-    """Orchestrate Stage 0 (PyMuPDF metadata probe) -> Kev-0.8B System-1 router -> routed Markdown parse."""
+    """Orchestrate Stage 0 (PyMuPDF metadata probe) -> Kev-0.8B System-1 router (with offline fallback) -> Markdown parse."""
     p = Path(pdf_path).resolve()
     t0 = time.perf_counter()
 
     # Stage 0: Fast PyMuPDF metadata probe (<150ms, no JVM)
     meta = extract_metadata(p)
-    route = route_with_kev(meta, kev_url=kev_url)
+    try:
+        route = route_with_kev(meta, kev_url=kev_url)
+    except Exception as exc:
+        route = decide_route(meta)
+        route["router"] = "deterministic_fallback"
+        route["kev_latency_ms"] = 0.0
+        route["reasons"] = list(route.get("reasons") or []) + [f"Kev-0.8B unreachable ({type(exc).__name__}), used fallback"]
 
     # Stage 1: Routed opendataloader-pdf Markdown parse
     h_url = hybrid_url or hybrid_backend_url()

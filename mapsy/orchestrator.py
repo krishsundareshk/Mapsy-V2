@@ -16,10 +16,10 @@ You receive:
 Your task in ONE JSON object strictly following the enforced schema:
 - In "global_roles": for EVERY section ID (s1..sK), write 1 crisp sentence (12-20 words) explaining how this section connects to the rest of the document.
 - In "edges": for EVERY edge ID (e1..eN), output:
-  - "r": exact relation from [{", ".join(RELATION_VOCAB)}]
-  - "x": 1 concise explanation (8-15 words max) mentioning BOTH concepts and explaining HOW they relate based on the evidence.
+  - "r": exact relation from [{", ".join(RELATION_VOCAB)}]. Prefer specific relations (part_of, enables, uses, causes, contrasts_with, depends_on, leads_to) over "defines".
+  - "x": 1 concrete explanation (10-18 words) mentioning BOTH concepts and explaining the mechanism, role, or contrast from the evidence. NEVER write generic "A defines B" or merely restate labels.
 
-Be concise and factual. Never leave any field empty."""
+Be concise, specific, and factual. Never leave any field empty."""
 
 
 def _build_dynamic_schema(section_ids: list[str], edge_keys: list[str]) -> dict[str, Any]:

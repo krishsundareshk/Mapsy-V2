@@ -3,251 +3,123 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAPSY — Topic-wise Mind Maps</title>
-  <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
-  <script src="https://unpkg.com/dagre@0.8.5/dist/dagre.min.js"></script>
-  <script src="https://unpkg.com/cytoscape-dagre@2.5.0/cytoscape-dagre.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; }
-    header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: #1e293b; border-bottom: 1px solid #334155; flex-wrap: wrap; }
-    header h1 { font-size: 18px; font-weight: 700; color: #38bdf8; margin-right: 8px; }
-    input[type="file"], input[type="text"], select, button {
-      background: #0f172a; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 6px 10px; font-size: 13px;
-    }
-    button { background: #0284c7; border-color: #0284c7; cursor: pointer; font-weight: 600; }
-    button:hover { background: #0369a1; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    #status { font-size: 12px; color: #94a3b8; margin-left: auto; }
-    main { flex: 1; display: flex; overflow: hidden; }
-    #sidebar { width: 240px; background: #1e293b; border-right: 1px solid #334155; padding: 12px; overflow-y: auto; }
-    #sidebar h2 { font-size: 12px; text-transform: uppercase; color: #94a3b8; margin-bottom: 8px; letter-spacing: 0.05em; }
-    .topic-btn { width: 100%; text-align: left; background: #0f172a; border: 1px solid #334155; margin-bottom: 6px; padding: 8px; font-weight: 500; }
-    .topic-btn.active { border-color: #38bdf8; background: #0c4a6e; }
-    #cy { flex: 1; background: #0f172a; }
-    #inspector { width: 320px; background: #1e293b; border-left: 1px solid #334155; padding: 14px; overflow-y: auto; }
-    #inspector h2 { font-size: 13px; text-transform: uppercase; color: #94a3b8; margin-bottom: 10px; }
-    .card { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 13px; line-height: 1.5; }
-    .badge { display: inline-block; background: #0369a1; color: #e0f2fe; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-bottom: 6px; }
-    .muted { color: #94a3b8; font-size: 12px; }
-    .cite { background: #1e293b; border-left: 2px solid #38bdf8; padding: 6px 8px; margin-top: 6px; font-size: 12px; color: #cbd5e1; }
-  </style>
+  <title>MAPSY — Concept Mind Map Studio</title>
+  <link rel="icon" type="image/svg+xml" href="/static/mapsy_icon.svg" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
 </head>
 <body>
-  <header>
-    <h1>MAPSY</h1>
-    <input type="file" id="pdfFile" accept=".pdf" />
-    <input type="text" id="modelInput" value="llama3.2:3b" title="Ollama model" style="width: 140px;" />
-    <button id="genBtn">Generate Mind Map</button>
-    <span id="status">Upload a PDF to start</span>
-  </header>
-  <main>
-    <aside id="sidebar">
-      <h2>Sections / Chapters</h2>
-      <div id="topicList" class="muted">No sections yet.</div>
-    </aside>
-    <div id="cy"></div>
-    <aside id="inspector">
-      <h2>Inspector</h2>
-      <div id="inspectorBody" class="muted">Click any node or edge to inspect its explanation and cited paragraphs.</div>
-    </aside>
-  </main>
+  <div class="ambient"></div>
 
-  <script>
-    cytoscape.use(cytoscapeDagre);
-    let currentData = null;
-    let cy = null;
+  <div id="homeView">
+    <nav class="topbar">
+      <div class="logo-wrap" onclick="showHome()">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-label="MAPSY Logo">
+          <path d="M5 23C5 14.2 10.2 8 16 8C21.8 8 27 14.2 27 23" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M9.5 23C9.5 16.8 12.4 12.5 16 12.5C19.6 12.5 22.5 16.8 22.5 23" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+          <line x1="16" y1="8" x2="16" y2="23" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="16" cy="8" r="2.6" fill="#e11d48"/>
+          <circle cx="9.5" cy="23" r="2.2" fill="#38bdf8"/>
+          <circle cx="22.5" cy="23" r="2.2" fill="#38bdf8"/>
+          <circle cx="16" cy="23" r="2.2" fill="#ffffff"/>
+        </svg>
+        <span class="logo-title">MAPSY</span>
+        <span class="logo-sub">Studio</span>
+      </div>
+      <div style="margin-left:auto; display:flex; align-items:center; gap:10px;">
+        <a href="http://127.0.0.1:8001" target="_blank" style="text-decoration:none;"><button class="btn-ghost">Eval Dashboard ↗</button></a>
+      </div>
+    </nav>
 
-    document.getElementById('genBtn').addEventListener('click', async () => {
-      const fileInput = document.getElementById('pdfFile');
-      if (!fileInput.files.length) return alert('Choose a PDF first.');
-      const btn = document.getElementById('genBtn');
-      const status = document.getElementById('status');
-      btn.disabled = true;
-      status.textContent = 'Parsing PDF + calling Ollama...';
-      try {
-        const fd = new FormData();
-        fd.append('file', fileInput.files[0]);
-        fd.append('model', document.getElementById('modelInput').value.trim() || 'llama3.2:3b');
-        const res = await fetch('/api/generate', { method: 'POST', body: fd });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.detail || 'Generation failed');
-        currentData = json;
-        const t = json.timings_ms;
-        status.textContent = `${json.document} · parse ${Math.round(t.parse)}ms · LLM ${Math.round(t.generate)}ms · ${json.llm_call.input_tokens}→${json.llm_call.output_tokens} tok`;
-        const sections = json.mindmap.sections || json.mindmap.topics || [];
-        renderTopicList(sections);
-        if (sections.length) renderTopic(0);
-      } catch (e) {
-        status.textContent = 'Error: ' + e.message;
-      } finally {
-        btn.disabled = false;
-      }
-    });
+    <div class="home-container">
+      <div class="hero">
+        <h1>Turn any PDF into interactive concept maps.</h1>
+        <p>Local-first parsing, System-1 routing, grounded relationship explanations, and cross-section global links — running privately on your GPU.</p>
+      </div>
 
-    function renderTopicList(topics) {
-      const list = document.getElementById('topicList');
-      list.innerHTML = '';
-      topics.forEach((t, idx) => {
-        const b = document.createElement('button');
-        b.className = 'topic-btn' + (idx === 0 ? ' active' : '');
-        b.textContent = `${t.title} (${(t.nodes || []).length} nodes)`;
-        b.onclick = () => {
-          document.querySelectorAll('.topic-btn').forEach(el => el.classList.remove('active'));
-          b.classList.add('active');
-          renderTopic(idx);
-        };
-        list.appendChild(b);
-      });
-    }
+      <div class="upload-card" id="dropZone">
+        <div class="upload-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <h2>Drop a PDF here to build a mind map</h2>
+        <div class="hint">Research papers, textbooks, manuals, or PDF slide decks</div>
+        <div class="upload-controls">
+          <label class="file-pill" for="pdfFile" id="fileLabel">Choose PDF file…</label>
+          <input type="file" id="pdfFile" accept=".pdf" />
+          <select id="modelSelect" title="Local Ollama Model">
+            <option value="qwen2.5:7b-instruct-q4_K_M" selected>Qwen 2.5 7B (Recommended)</option>
+            <option value="llama3.1:8b-instruct-q4_K_M">Llama 3.1 8B</option>
+            <option value="llama3.2:3b">Llama 3.2 3B (Fast)</option>
+          </select>
+          <button id="genBtn" class="btn-red">Generate Mind Map</button>
+        </div>
 
-    function renderTopic(idx) {
-      const sections = currentData.mindmap.sections || currentData.mindmap.topics || [];
-      const topic = sections[idx];
-      const rawNodes = topic.nodes || [];
-      const byId = Object.fromEntries(rawNodes.map(n => [n.id, n]));
-      // Compute true tree depth from parent links so root is always depth 0
-      const depthOf = id => {
-        let d = 0, cur = byId[id], seen = new Set();
-        while (cur && cur.parent && byId[cur.parent] && !seen.has(cur.id)) {
-          seen.add(cur.id);
-          cur = byId[cur.parent];
-          d++;
-        }
-        return d;
-      };
-      const byDepth = {};
-      rawNodes.forEach(n => {
-        const d = depthOf(n.id);
-        n._d = d;
-        (byDepth[d] = byDepth[d] || []).push(n);
-      });
-      // Deterministic radial positions: root at (0,0), depth k on ring k * 250px
-      const pos = {};
-      Object.entries(byDepth).forEach(([dStr, list]) => {
-        const d = Number(dStr);
-        const r = d === 0 ? 0 : d * 250;
-        list.forEach((n, i) => {
-          const angle = (2 * Math.PI * i) / Math.max(list.length, 1) - Math.PI / 2;
-          pos[n.id] = { x: Math.round(r * Math.cos(angle)), y: Math.round(r * Math.sin(angle)) };
-        });
-      });
-
-      const elements = [];
-      const nodeIds = new Set();
-      rawNodes.forEach(n => {
-        nodeIds.add(n.id);
-        elements.push({
-          data: { id: n.id, label: n.label, depth: n._d, cited: n.cited_paragraph_ids || [] },
-          position: pos[n.id]
-        });
-      });
-      (topic.edges || []).forEach((e, i) => {
-        if (nodeIds.has(e.source) && nodeIds.has(e.target)) {
-          elements.push({
-            data: {
-              id: `e_${i}`,
-              source: e.source,
-              target: e.target,
-              relation: e.relation || 'relates_to',
-              explanation: e.explanation || '',
-              cited: e.cited_paragraph_ids || []
-            }
-          });
-        }
-      });
-      // Add parent->child edges if not already present in edges
-      const edgePairs = new Set((topic.edges || []).map(e => `${e.source}->${e.target}`));
-      (topic.nodes || []).forEach((n, i) => {
-        if (n.parent && nodeIds.has(n.parent) && !edgePairs.has(`${n.parent}->${n.id}`)) {
-          elements.push({
-            data: { id: `p_${i}`, source: n.parent, target: n.id, relation: 'subtopic', explanation: 'Hierarchical parent-child relation.', cited: n.cited_paragraph_ids || [] }
-          });
-        }
-      });
-
-      if (cy) cy.destroy();
-      cy = cytoscape({
-        container: document.getElementById('cy'),
-        elements,
-        style: [
-          {
-            selector: 'node',
-            style: {
-              'label': 'data(label)',
-              'color': '#f8fafc',
-              'background-color': '#0284c7',
-              'text-valign': 'center',
-              'text-halign': 'center',
-              'text-wrap': 'wrap',
-              'text-max-width': '130px',
-              'font-size': '11px',
-              'width': 'label',
-              'height': 'label',
-              'padding': '10px',
-              'shape': 'round-rectangle'
-            }
-          },
-          { selector: 'node[depth = 0]', style: { 'background-color': '#7c3aed', 'font-weight': 'bold', 'font-size': '13px' } },
-          {
-            selector: 'edge',
-            style: {
-              'label': 'data(relation)',
-              'font-size': '10px',
-              'color': '#94a3b8',
-              'text-background-color': '#0f172a',
-              'text-background-opacity': 0.85,
-              'text-background-padding': '2px',
-              'width': 2,
-              'line-color': '#475569',
-              'target-arrow-color': '#475569',
-              'target-arrow-shape': 'triangle',
-              'curve-style': 'bezier'
-            }
-          },
-          { selector: ':selected', style: { 'border-width': 3, 'border-color': '#facc15', 'line-color': '#facc15', 'target-arrow-color': '#facc15' } }
-        ],
-        layout: { name: 'preset', fit: true, padding: 50 }
-      });
-
-      cy.on('tap', 'edge', evt => {
-        const d = evt.target.data();
-        const srcLabel = cy.getElementById(d.source).data('label') || d.source;
-        const tgtLabel = cy.getElementById(d.target).data('label') || d.target;
-        showInspector(`
-          <div class="card">
-            <span class="badge">EDGE · ${escapeHtml(d.relation)}</span>
-            <div><strong>${escapeHtml(srcLabel)}</strong> → <strong>${escapeHtml(tgtLabel)}</strong></div>
-            <p style="margin-top:8px;">${escapeHtml(d.explanation || 'No explanation provided.')}</p>
-            ${renderCitations(d.cited)}
+        <div class="progress-wrap" id="progressWrap">
+          <div class="steps">
+            <div class="step" id="st1">1. Parse PDF</div>
+            <div class="step" id="st2">2. Route &amp; Segment</div>
+            <div class="step" id="st3">3. Concept Graph</div>
+            <div class="step" id="st4">4. Edge Explanations</div>
           </div>
-        `);
-      });
+          <div class="progress-msg" id="progressMsg">Starting pipeline…</div>
+        </div>
+      </div>
 
-      cy.on('tap', 'node', evt => {
-        const d = evt.target.data();
-        showInspector(`
-          <div class="card">
-            <span class="badge">NODE · depth ${d.depth}</span>
-            <div><strong>${escapeHtml(d.label)}</strong></div>
-            ${renderCitations(d.cited)}
-          </div>
-        `);
-      });
-    }
+      <div class="section-hdr">
+        <h3>Your Mind Map Library</h3>
+        <span class="muted" id="libCount">0 documents</span>
+      </div>
+      <div class="lib-grid" id="libGrid">
+        <div class="empty-lib">Loading library…</div>
+      </div>
+    </div>
+  </div>
 
-    function renderCitations(ids) {
-      if (!ids || !ids.length) return '<div class="muted" style="margin-top:8px;">No cited paragraphs.</div>';
-      const elems = currentData.elements || {};
-      return ids.map(id => {
-        const el = elems[id];
-        const text = el ? `[p.${el.page}] ${el.text.slice(0, 260)}` : '(paragraph not found)';
-        return `<div class="cite"><strong>${escapeHtml(id)}</strong>: ${escapeHtml(text)}</div>`;
-      }).join('');
-    }
+  <div id="studioView">
+    <nav class="topbar">
+      <button class="btn-ghost" onclick="showHome()">← Library</button>
+      <div class="logo-wrap" onclick="showHome()">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <path d="M5 23C5 14.2 10.2 8 16 8C21.8 8 27 14.2 27 23" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M9.5 23C9.5 16.8 12.4 12.5 16 12.5C19.6 12.5 22.5 16.8 22.5 23" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+          <line x1="16" y1="8" x2="16" y2="23" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="16" cy="8" r="2.6" fill="#e11d48"/>
+          <circle cx="9.5" cy="23" r="2.2" fill="#38bdf8"/>
+          <circle cx="22.5" cy="23" r="2.2" fill="#38bdf8"/>
+        </svg>
+        <span class="logo-title" id="studioDocTitle" style="font-size:15px;letter-spacing:0.01em;">Document</span>
+      </div>
+      <span class="doc-badge" id="studioCaseBadge">structured_doc</span>
 
-    function showInspector(html) { document.getElementById('inspectorBody').innerHTML = html; }
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  </script>
+      <div class="studio-controls">
+        <input type="text" id="nodeSearch" class="search-box" placeholder="Search concepts…" />
+        <button onclick="zoomBy(1.2)" title="Zoom in">+</button>
+        <button onclick="zoomBy(0.8)" title="Zoom out">−</button>
+        <button onclick="fitView()" title="Fit to screen">Fit</button>
+      </div>
+    </nav>
+
+    <div class="global-bar">
+      <span class="g-pill">Global Context</span>
+      <span id="globalRoleText"></span>
+      <div class="nav" id="navButtons"></div>
+    </div>
+
+    <div class="studio-body">
+      <aside id="sidebar">
+        <div class="side-hdr"><span>Sections</span><span id="secCount">0</span></div>
+        <div id="sectionList"></div>
+      </aside>
+      <div id="canvasWrap"><svg id="svg"><g id="viewport"></g></svg></div>
+      <aside id="inspector">
+        <h2>Inspector</h2>
+        <div id="inspectorBody" class="muted">Click any <strong>edge</strong> to read its relationship explanation, or any <strong>node</strong> to explore global cross-section links and source citations.</div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>

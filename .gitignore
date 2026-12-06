@@ -10,5 +10,7 @@ mapsy/mapsy_graph.db-journal
 uploads/
 outputs/
 benchmarks/
+results/rendered_maps/*
+!results/rendered_maps/attention/
 *.log
 .DS_Store

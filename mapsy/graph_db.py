@@ -266,3 +266,26 @@ def load_document_graph(conn: sqlite3.Connection, doc_id: int) -> dict[str, Any]
         "sections": sections_out,
         "cross_links": cross_links_out,
     }
+
+
+def list_documents(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """List all persisted documents in the graph DB (most recent first)."""
+    rows = conn.execute(
+        """SELECT d.id, d.created_at, d.file_name, d.title, d.route_json,
+                  (SELECT COUNT(*) FROM sections s WHERE s.doc_id = d.id AND s.is_boilerplate = 0) AS section_count,
+                  (SELECT COUNT(*) FROM nodes n WHERE n.doc_id = d.id) AS node_count,
+                  (SELECT COUNT(*) FROM edges e WHERE e.doc_id = d.id) AS edge_count
+           FROM documents d ORDER BY d.id DESC"""
+    ).fetchall()
+    out = []
+    for r in rows:
+        item = dict(r)
+        item["route"] = json.loads(item.pop("route_json") or "{}")
+        out.append(item)
+    return out
+
+
+def delete_document(conn: sqlite3.Connection, doc_id: int) -> bool:
+    cur = conn.execute("DELETE FROM documents WHERE id = ?", (doc_id,))
+    conn.commit()
+    return cur.rowcount > 0
